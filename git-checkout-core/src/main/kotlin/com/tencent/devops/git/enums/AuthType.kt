@@ -31,5 +31,8 @@ enum class AuthType {
     TICKET,
     ACCESS_TOKEN,
     USERNAME_PASSWORD,
-    START_USER_TOKEN
+    START_USER_TOKEN,
+    // 工蜂专有授权类型
+    PERSONAL_ACCESS_TOKEN,
+    EMPTY
 }

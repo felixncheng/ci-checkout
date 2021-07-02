@@ -28,12 +28,11 @@
 package com.tencent.bk.devops.git.credential.helper
 
 import com.tencent.bk.devops.git.credential.ConfigScope
-import java.io.File
-import java.io.InputStream
 import org.apache.commons.exec.CommandLine
 import org.apache.commons.exec.DefaultExecutor
 import org.apache.commons.exec.LogOutputStream
 import org.apache.commons.exec.PumpStreamHandler
+import java.io.InputStream
 
 object GitHelper {
 
@@ -56,12 +55,12 @@ object GitHelper {
         return output.stdOut
     }
 
-    fun configAdd(
+    fun config(
         configKey: String,
         configValue: String,
         configScope: ConfigScope = ConfigScope.LOCAL
     ) {
-        execGit(listOf("config", configScope.option, "--add", configKey, configValue))
+        execGit(listOf("config", configScope.option, configKey, configValue))
     }
 
     fun configFileAdd(
@@ -133,7 +132,6 @@ object GitHelper {
             }
         }
 
-        executor.workingDirectory = File(System.getenv("bkWorkspace"))
         executor.streamHandler = PumpStreamHandler(outputStream, errorStream, inputStream)
 
         if (allowAllExitCodes) {

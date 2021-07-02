@@ -31,6 +31,7 @@ import com.tencent.devops.git.constant.GitConstants
 import com.tencent.devops.git.pojo.GitSourceSettings
 import com.tencent.devops.git.service.GitCommandManager
 import com.tencent.devops.git.service.helper.RefHelper
+import com.tencent.devops.git.util.GitUtil
 import org.slf4j.LoggerFactory
 
 class GitFetchHandler(
@@ -53,7 +54,7 @@ class GitFetchHandler(
     }
 
     private fun GitSourceSettings.fetchSourceRepository() {
-        if (preMerge && !com.tencent.devops.git.util.GitUtil.isSameRepository(
+        if (preMerge && !GitUtil.isSameRepository(
                 repositoryUrl = repositoryUrl,
                 otherRepositoryUrl = sourceRepositoryUrl,
                 hostNameList = compatibleHostList
@@ -66,13 +67,6 @@ class GitFetchHandler(
                 remoteName = GitConstants.DEVOPS_VIRTUAL_REMOTE_NAME,
                 preMerge = preMerge
             )
-
-            if (lfs) {
-                git.lfsFetch(
-                    refSpec = refHelper.getSourceLfsRefSpec(),
-                    remoteName = GitConstants.DEVOPS_VIRTUAL_REMOTE_NAME
-                )
-            }
         }
     }
 
@@ -88,12 +82,5 @@ class GitFetchHandler(
             remoteName = GitConstants.ORIGIN_REMOTE_NAME,
             preMerge = preMerge
         )
-
-        if (lfs) {
-            git.lfsFetch(
-                refSpec = refHelper.getLfsRefSpec(),
-                remoteName = GitConstants.ORIGIN_REMOTE_NAME
-            )
-        }
     }
 }

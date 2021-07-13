@@ -33,7 +33,6 @@ import com.tencent.bk.devops.git.credential.Constants.GIT_CREDENTIAL_COMPATIBLEH
 import com.tencent.bk.devops.git.credential.Constants.GIT_CREDENTIAL_HELPER_VALUEREGEX
 import com.tencent.bk.devops.git.credential.Constants.XDG_CONFIG_HOME
 import com.tencent.bk.devops.git.credential.helper.GitHelper
-import com.tencent.bk.devops.git.credential.helper.SystemHelper
 import com.tencent.bk.devops.git.credential.storage.StorageProvider
 import java.io.BufferedReader
 import java.io.File
@@ -182,7 +181,7 @@ class Program(
             return
         }
         // 先禁用其他凭证，再启用自定义凭证
-        GitHelper.configFileAdd(
+        /*GitHelper.configFileAdd(
             configKey = "credential.$protocol://$host.helper",
             configValue = if (SystemHelper.isWindows()) {
                 "\"\""
@@ -190,7 +189,7 @@ class Program(
                 ""
             },
             filePath = xdgConfigPath
-        )
+        )*/
         GitHelper.configFileAdd(
             configKey = "credential.$protocol://$host.helper",
             configValue = "!'$pathToJava' -jar '$pathToJar'",
@@ -208,7 +207,7 @@ class Program(
             return
         }
         // 先禁用其他凭证，再启用自定义凭证
-        GitHelper.configAdd(
+        /*GitHelper.configAdd(
             configKey = "credential.$protocol://$host.helper",
             configValue = if (SystemHelper.isWindows()) {
                 "\"\""
@@ -216,7 +215,7 @@ class Program(
                 ""
             },
             add = true
-        )
+        )*/
         GitHelper.configAdd(
             configKey = "credential.$protocol://$host.helper",
             configValue = "!'$pathToJava' -jar '$pathToJar'",

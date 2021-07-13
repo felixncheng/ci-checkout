@@ -335,7 +335,7 @@ class GitCommandManager(
     }
 
     fun checkout(ref: String, startPoint: String) {
-        val args = mutableListOf("checkout", "--progress", "--force")
+        val args = mutableListOf("checkout", "--force")
         if (startPoint.isBlank()) {
             args.add(ref)
         } else {
@@ -345,7 +345,7 @@ class GitCommandManager(
     }
 
     fun merge(ref: String) {
-        execGit(args = listOf("merge", "--progress", ref))
+        execGit(args = listOf("merge", ref))
     }
 
     fun log(maxCount: Int = 1, revisionRange: String = ""): List<CommitLogInfo> {

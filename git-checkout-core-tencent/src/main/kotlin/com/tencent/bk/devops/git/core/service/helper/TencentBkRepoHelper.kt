@@ -23,7 +23,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
             if (result.isNotOk() || result.data == null || result.data!!.isEmpty()) {
                 return false
             }
-            CompressUtil.deCompressTarGzip(sourcePath = result.data!!.first(), targetPath = repositoryPath)
+            CompressUtil.deCompressTarGzip(sourcePath = tmpFilePath, targetPath = repositoryPath)
             return true
         } catch (ignore: Throwable) {
             logger.error("download from cache repo failed", ignore)

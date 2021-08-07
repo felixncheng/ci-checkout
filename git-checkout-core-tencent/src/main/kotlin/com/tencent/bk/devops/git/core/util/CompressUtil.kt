@@ -39,8 +39,8 @@ object CompressUtil {
                                 if (parent != null && Files.notExists(parent)) {
                                     Files.createDirectories(parent)
                                 }
+                                Files.copy(ti, newPath, StandardCopyOption.REPLACE_EXISTING)
                             }
-                            Files.copy(ti, newPath, StandardCopyOption.REPLACE_EXISTING)
                         }
                     }
                 }

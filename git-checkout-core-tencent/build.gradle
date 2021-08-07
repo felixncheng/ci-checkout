@@ -36,6 +36,7 @@ dependencies {
     compile("com.tencent.bk.devops.atom:java-atom-sdk:1.1.19") {
         exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk8"
     }
+    api("org.apache.commons:commons-compress:1.20")
 }
 
 apply from: "$rootDir/task_deploy_to_maven.gradle"

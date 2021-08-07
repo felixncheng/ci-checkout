@@ -36,8 +36,8 @@ import com.tencent.bk.devops.git.core.enums.GitConfigScope
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
 import com.tencent.bk.devops.git.core.service.GitCommandManager
 import com.tencent.bk.devops.git.core.util.GitUtil
-import java.io.File
 import org.slf4j.LoggerFactory
+import java.io.File
 
 class InitRepoHandler(
     private val settings: GitSourceSettings,

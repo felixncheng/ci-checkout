@@ -26,10 +26,10 @@ class TencentBkRepoHelper : IBkRepoHelper {
             CompressUtil.deCompressTarGzip(sourcePath = result.data!!.first(), targetPath = repositoryPath)
             return true
         } catch (ignore: Throwable) {
-            logger.error("download from cache repo failed", ignore)
+            logger.error("download from cache repo failed:${ignore.message}")
             return false
         } finally {
-            Files.deleteIfExists(tmpFile)
+            tmpFile.toFile().deleteRecursively()
         }
     }
 }

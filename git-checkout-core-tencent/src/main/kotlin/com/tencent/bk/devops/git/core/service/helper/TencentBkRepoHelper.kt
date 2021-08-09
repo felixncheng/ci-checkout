@@ -13,12 +13,14 @@ class TencentBkRepoHelper : IBkRepoHelper {
     }
 
     override fun downloadCacheRepo(cachePath: String, repositoryPath: String): Boolean {
-        val tmpFile = Files.createTempDirectory("_checkout")
+        val tmpFile = Files.createTempDirectory("_checkout").toFile()
         try {
-            val tmpFilePath = tmpFile.normalize().toString()
             // 1. 下载文件到临时目录
-            val result =
-                ArtifactoryApi().downloadArtifactoryFileToLocal(ArtifactoryType.CUSTOM_DIR.name, cachePath, tmpFilePath)
+            val result = ArtifactoryApi().downloadArtifactoryFileToLocal(
+                artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
+                path = cachePath,
+                saveDir = tmpFile.absolutePath
+            )
             // 2. 解压文件
             if (result.isNotOk() || result.data == null || result.data!!.isEmpty()) {
                 return false
@@ -29,7 +31,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
             logger.error("download from cache repo failed:${ignore.message}")
             return false
         } finally {
-            tmpFile.toFile().deleteRecursively()
+            tmpFile.deleteRecursively()
         }
     }
 }

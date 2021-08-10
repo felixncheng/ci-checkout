@@ -5,6 +5,7 @@ import com.tencent.bk.devops.git.core.util.CompressUtil
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
 import org.slf4j.LoggerFactory
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -36,13 +37,18 @@ class TencentBkRepoHelper : IBkRepoHelper {
             // 2. 解压文件
             CompressUtil.deCompressTarGzip(sourcePath = result.data!!.first(), targetPath = repositoryPath)
             // 3. 读取.git/packed-files获取pack目录下文件名
-            val packedFiles = mutableListOf<String>()
-            Paths.get(repositoryPath, ".git", "packed-files").toFile().useLines { lines ->
-                lines.map { fileName -> packedFiles.add(fileName) }
+            val packedFileNames = mutableListOf<String>()
+            val packedFiles = File(File(repositoryPath, ".git"), "packed-files")
+            logger.info("packed-files path:${packedFiles.absolutePath}")
+            if (packedFiles.exists()) {
+                logger.info("packed-files content: ${packedFiles.readText()}")
             }
-            logger.info("packed files list: $packedFiles")
+            packedFiles.useLines { lines ->
+                lines.map { fileName -> packedFileNames.add(fileName) }
+            }
+            logger.info("packed files list: $packedFileNames")
             // 下载pack文件
-            packedFiles.forEach { fileName ->
+            packedFileNames.forEach { fileName ->
                 logger.info("download packed file: $fileName")
                 ArtifactoryApi().downloadArtifactoryFileToLocal(
                     artifactoryType = ArtifactoryType.CUSTOM_DIR.name,

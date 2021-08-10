@@ -7,6 +7,7 @@ import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.Paths
 
 class TencentBkRepoHelper : IBkRepoHelper {
 
@@ -42,13 +43,14 @@ class TencentBkRepoHelper : IBkRepoHelper {
                 lines.forEach { fileName -> packedFileNames.add(fileName) }
             }
             logger.info("packed files list: $packedFileNames")
+            val packedFilePath = Paths.get(repositoryPath, ".git", "objects", "pack").normalize().toString()
             // 下载pack文件
             packedFileNames.forEach { fileName ->
                 logger.info("download packed file: $fileName")
                 ArtifactoryApi().downloadArtifactoryFileToLocal(
                     artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
                     path = "$cachePath/$fileDir/pack/$fileName",
-                    saveDir = tmpFile.absolutePath
+                    saveDir = packedFilePath
                 )
                 if (result.isNotOk() || result.data == null || result.data!!.isEmpty()) {
                     return false

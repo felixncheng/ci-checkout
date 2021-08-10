@@ -38,12 +38,8 @@ class TencentBkRepoHelper : IBkRepoHelper {
             // 3. 读取.git/packed-files获取pack目录下文件名
             val packedFileNames = mutableListOf<String>()
             val packedFiles = File(File(repositoryPath, ".git"), "packed-files")
-            logger.info("packed-files path:${packedFiles.absolutePath}")
-            if (packedFiles.exists()) {
-                logger.info("packed-files content: ${packedFiles.readText()}")
-            }
             packedFiles.useLines { lines ->
-                lines.map { fileName -> packedFileNames.add(fileName) }
+                lines.forEach { fileName -> packedFileNames.add(fileName) }
             }
             logger.info("packed files list: $packedFileNames")
             // 下载pack文件

@@ -2,9 +2,11 @@ package com.tencent.bk.devops.git.core.service.helper
 
 import com.tencent.bk.devops.atom.common.ArtifactoryType
 import com.tencent.bk.devops.git.core.util.CompressUtil
+import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
-import java.nio.file.Files
 import org.slf4j.LoggerFactory
+import java.nio.file.Files
+import java.nio.file.Paths
 
 class TencentBkRepoHelper : IBkRepoHelper {
 
@@ -12,20 +14,45 @@ class TencentBkRepoHelper : IBkRepoHelper {
         private val logger = LoggerFactory.getLogger(TencentBkRepoHelper::class.java)
     }
 
-    override fun downloadCacheRepo(cachePath: String, repositoryPath: String): Boolean {
+    override fun downloadCacheRepo(
+        cachePath: String,
+        repositoryPath: String,
+        repositoryUrl: String
+    ): Boolean {
         val tmpFile = Files.createTempDirectory("_checkout").toFile()
         try {
-            // 1. 下载文件到临时目录
+            val repositoryName = GitUtil.getServerInfo(repositoryUrl).repositoryName
+            val fileDir = repositoryName.substring(0, repositoryName.lastIndexOf("/"))
+            val tarFileName = "$repositoryName.tar.gz"
+            // 1. 下载.git压缩文件到临时目录
             val result = ArtifactoryApi().downloadArtifactoryFileToLocal(
                 artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
-                path = cachePath,
+                path = "$cachePath/$tarFileName",
                 saveDir = tmpFile.absolutePath
             )
-            // 2. 解压文件
             if (result.isNotOk() || result.data == null || result.data!!.isEmpty()) {
                 return false
             }
+            // 2. 解压文件
             CompressUtil.deCompressTarGzip(sourcePath = result.data!!.first(), targetPath = repositoryPath)
+            // 3. 读取.git/packed-files获取pack目录下文件名
+            val packedFiles = mutableListOf<String>()
+            Paths.get(repositoryPath, ".git", "packed-files").toFile().useLines { lines ->
+                lines.map { fileName -> packedFiles.add(fileName) }
+            }
+            logger.info("packed files list: $packedFiles")
+            // 下载pack文件
+            packedFiles.forEach { fileName ->
+                logger.info("download packed file: $fileName")
+                ArtifactoryApi().downloadArtifactoryFileToLocal(
+                    artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
+                    path = "$cachePath/$fileDir/pack/$fileName",
+                    saveDir = tmpFile.absolutePath
+                )
+                if (result.isNotOk() || result.data == null || result.data!!.isEmpty()) {
+                    return false
+                }
+            }
             return true
         } catch (ignore: Throwable) {
             logger.error("download from cache repo failed:${ignore.message}")

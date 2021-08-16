@@ -76,6 +76,7 @@ class GitCommandManager(
     fun getGitVersion(): String {
         val version = execGit(listOf("--version")).stdOut
         gitVersion = VersionHelper.computeGitVersion(version)
+        setEnvironmentVariable(GitConstants.GIT_HTTP_USER_AGENT, "git/$gitVersion (landun-git-checkout)")
         return execGit(listOf("--version")).stdOut
     }
 
@@ -94,8 +95,12 @@ class GitCommandManager(
         return stdout
     }
 
-    fun tryClean(): Boolean {
-        val output = execGit(args = listOf("clean", "-ffd"), allowAllExitCodes = true)
+    fun tryClean(enableGitCleanIgnore: Boolean?): Boolean {
+        val args = mutableListOf("clean", "-fd")
+        if (enableGitCleanIgnore == true) {
+            args.add("-x")
+        }
+        val output = execGit(args = args, allowAllExitCodes = true)
         return output.exitCode == 0
     }
 

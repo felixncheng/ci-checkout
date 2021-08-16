@@ -69,7 +69,12 @@ data class GitSourceSettings(
     /**
      * Indicates whether to clean the repository
      */
-    val clean: Boolean,
+    val enableGitClean: Boolean,
+    /**
+     * 是否清理配置在.gitignore里面的文件
+     */
+    val enableGitCleanIgnore: Boolean? = true,
+
     /**
      * The depth when fetching
      */
@@ -78,17 +83,22 @@ data class GitSourceSettings(
     /**
      * 是否只fetch配置的分支
      */
-    val fetchOnlyCurrentRef: Boolean = false,
+    val enableFetchRefSpec: Boolean = false,
+
+    /**
+     * 拉取指定的分支，以,分割
+     */
+    val fetchRefSpec: String? = null,
 
     /**
      * Indicates whether to fetch LFS objects
      */
-    val lfs: Boolean = false,
+    val lfs: Boolean = true,
 
     /**
      * Indicates whether to checkout submodules
      */
-    val submodules: Boolean = false,
+    val submodules: Boolean = true,
 
     /**
      * Indicates whether to recursively checkout submodules

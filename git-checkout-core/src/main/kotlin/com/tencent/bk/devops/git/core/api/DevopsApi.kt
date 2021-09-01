@@ -43,6 +43,7 @@ import com.tencent.bk.devops.plugin.utils.JsonUtil
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import org.slf4j.LoggerFactory
 
 class DevopsApi : IDevopsApi, BaseApi() {
@@ -107,6 +108,14 @@ class DevopsApi : IDevopsApi, BaseApi() {
         val request = buildGet(path)
         val responseContent = request(request, "获取代码库失败")
         return JsonUtil.to(responseContent, object : TypeReference<Result<Repository>>() {})
+    }
+
+    override fun reportAtomMetrics(atomCode: String, data: String): Result<Boolean> {
+        val path = "/monitoring/api/build/atom/metrics/report/$atomCode"
+        val requestBody = RequestBody.create(JSON_CONTENT_TYPE, data)
+        val request = buildPost(path, requestBody, mutableMapOf())
+        val responseContent = request(request, "上报插件度量信息失败")
+        return JsonUtil.to(responseContent, object : TypeReference<Result<Boolean>>() {})
     }
 
     override fun request(request: Request, errorMessage: String): String {

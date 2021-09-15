@@ -121,6 +121,7 @@ class DevopsApi : IDevopsApi, BaseApi() {
     private fun retryRequest(request: Request, errorMessage: String, maxAttempts: Int = 3): String {
         return RetryHelper(maxAttempts = maxAttempts).execute {
             try {
+                logger.info("request: $request")
                 okHttpClient.newCall(request).execute().use { response ->
                     val responseContent = response.body()?.string() ?: ""
                     if (!response.isSuccessful) {

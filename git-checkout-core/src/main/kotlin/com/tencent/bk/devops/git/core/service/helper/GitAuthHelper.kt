@@ -68,8 +68,8 @@ class GitAuthHelper(
     private val credentialShellPath = File(credentialHome, "git-checkout-credential.sh").absolutePath
     private val credentialBatPath = File(credentialHome, "git-checkout-credential.bat").absolutePath
     private val gitXdgConfigHome = Paths.get(credentialHome,
-        System.getenv(BK_CI_PIPELINE_ID),
-        System.getenv(BK_CI_BUILD_JOB_ID)
+        System.getenv(BK_CI_PIPELINE_ID) ?: "",
+        System.getenv(BK_CI_BUILD_JOB_ID) ?: ""
     ).toString()
     private val gitXdgConfigFile = Paths.get(gitXdgConfigHome, "git", "config").toString()
 
@@ -278,12 +278,15 @@ class GitAuthHelper(
 
     override fun configureSubmoduleAuth() {
         logger.info("Temporarily overriding XDG_CONFIG_HOME='$gitXdgConfigHome' for fetching submodules")
+        if (!File(gitXdgConfigFile).exists()) {
+            File(gitXdgConfigFile).parentFile.mkdirs()
+        }
         git.setEnvironmentVariable(XDG_CONFIG_HOME, gitXdgConfigHome)
         insteadOf()
     }
 
     override fun removeSubmoduleAuth() {
-        logger.info("removing XDG_CONFIG_HOME='$gitXdgConfigHome'")
+        logger.info("removing Temporarily XDG_CONFIG_HOME='$gitXdgConfigHome'")
         git.removeEnvironmentVariable(XDG_CONFIG_HOME)
         File(gitXdgConfigFile).deleteOnExit()
     }

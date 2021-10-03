@@ -27,21 +27,23 @@
 
 package com.tencent.bk.devops.git.credential
 
+import com.microsoft.alm.secret.Credential
 import com.tencent.bk.devops.git.credential.helper.Trace
-import java.io.ByteArrayInputStream
+import java.net.URI
 
 data class CredentialArguments(
     val protocol: String,
-    val originHost: String,
-    val devopsHost: String,
+    val host: String,
     val path: String? = null,
     val username: String? = null,
     val password: String? = null
 ) {
+    val targetUri get() = URI("$protocol://$host/")
+
     override fun toString(): String {
         val builder = StringBuilder()
         builder.append("protocol=").append(protocol).append("\n")
-        builder.append("host=").append(devopsHost).append("\n")
+        builder.append("host=").append(host).append("\n")
         if (path != null) {
             builder.append("path=").append(path).append("\n")
         }
@@ -52,10 +54,28 @@ data class CredentialArguments(
             builder.append("password=").append(password).append("\n")
         }
         Trace.writeLine("protocol:$protocol")
-        Trace.writeLine("host:$devopsHost")
+        Trace.writeLine("host:$host")
         Trace.writeLine("path:$path")
         return builder.toString()
     }
 
-    fun convertInputStream() = ByteArrayInputStream(toString().toByteArray())
+    fun copyArgs(protocol: String, host: String): CredentialArguments {
+        return CredentialArguments(
+            protocol = protocol,
+            host = host,
+            path = path,
+            username = username,
+            password = password
+        )
+    }
+
+    fun setCredentials(credential: Credential): CredentialArguments {
+        return CredentialArguments(
+            protocol = protocol,
+            host = host,
+            path = path,
+            username = credential.Username,
+            password = credential.Password
+        )
+    }
 }

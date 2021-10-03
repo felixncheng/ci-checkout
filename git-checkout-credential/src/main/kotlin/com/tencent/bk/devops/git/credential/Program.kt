@@ -27,21 +27,23 @@
 
 package com.tencent.bk.devops.git.credential
 
-import com.tencent.bk.devops.git.credential.Constants.BK_CI_BUILD_JOB_ID
-import com.tencent.bk.devops.git.credential.Constants.BK_CI_PIPELINE_ID
+import com.microsoft.alm.secret.Credential
 import com.tencent.bk.devops.git.credential.Constants.GIT_CREDENTIAL_COMPATIBLEHOST
 import com.tencent.bk.devops.git.credential.helper.GitHelper
-import com.tencent.bk.devops.git.credential.storage.StorageProvider
+import com.tencent.bk.devops.git.credential.storage.CredentialStore
 import java.io.BufferedReader
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.PrintStream
+import java.net.URI
 import java.util.TreeMap
 
 class Program(
     private val standardIn: InputStream,
     private val standardOut: PrintStream
 ) {
+
+    private val credentialStore = CredentialStore()
 
     fun innerMain(args: Array<String>) {
         if (args.isEmpty() || args[0].contains("?")) {
@@ -64,39 +66,53 @@ class Program(
 
     private fun store() {
         val credentialArguments = readInput()
-        val credentialStore = StorageProvider.getCredentialStorage()
+
+        with(credentialArguments) {
+            credentialStore.add(
+                targetUri,
+                Credential(username, password)
+            )
+            compatible { compatibleUri ->
+                credentialStore.add(
+                    compatibleUri,
+                    Credential(username, password)
+                )
+            }
+        }
+    }
+
+    private fun CredentialArguments.compatible(action: (URI) -> Unit) {
         val compatibleHost = GitHelper.tryConfigGet(
             configKey = GIT_CREDENTIAL_COMPATIBLEHOST,
             configScope = ConfigScope.GLOBAL
         )
         // 同一服务多个域名时，需要保存不同域名的凭证
-        if (!compatibleHost.isNullOrBlank() && compatibleHost.contains(credentialArguments.originHost)) {
+        if (!compatibleHost.isNullOrBlank() && compatibleHost.contains(host)) {
             compatibleHost.split(",").forEach { host ->
                 listOf("https", "http").forEach { protocol ->
-                    credentialStore.store(
-                        CredentialArguments(
-                            protocol = protocol,
-                            originHost = host,
-                            devopsHost = convertDevopsHost(host),
-                            username = credentialArguments.username,
-                            password = credentialArguments.password
-                        ).convertInputStream()
-                    )
+                    action.invoke(URI("$protocol://$host/"))
                 }
             }
         }
-        credentialStore.store(credentialArguments.convertInputStream())
     }
 
     private fun get() {
-        standardOut.print(StorageProvider.getCredentialStorage().get(readInput().convertInputStream()))
+        with(readInput()) {
+            var credential = credentialStore.get(targetUri)
+            if (credential == null) {
+                credential = Credential.Empty
+            }
+            standardOut.print(setCredentials(credential!!))
+        }
     }
 
     /**
      * 只清理当前host
      */
     private fun erase() {
-        StorageProvider.getCredentialStorage().erase(readInput().convertInputStream())
+        with(readInput()) {
+            credentialStore.delete(targetUri)
+        }
     }
 
     /**
@@ -104,24 +120,10 @@ class Program(
      */
     private fun devopsErase() {
         val credentialArguments = readInput()
-        val credentialStore = StorageProvider.getCredentialStorage()
-        credentialStore.erase(credentialArguments.convertInputStream())
-        val compatibleHost = GitHelper.tryConfigGet(
-            configKey = GIT_CREDENTIAL_COMPATIBLEHOST,
-            configScope = ConfigScope.GLOBAL
-        )
-        // 同一服务多个域名时，需要保存不同域名的凭证
-        if (!compatibleHost.isNullOrBlank() && compatibleHost.contains(credentialArguments.originHost)) {
-            compatibleHost.split(",").forEach { host ->
-                listOf("https", "http").forEach { protocol ->
-                    credentialStore.erase(
-                        CredentialArguments(
-                            protocol = protocol,
-                            originHost = host,
-                            devopsHost = convertDevopsHost(host)
-                        ).convertInputStream()
-                    )
-                }
+        with(credentialArguments) {
+            credentialStore.delete(targetUri)
+            compatible { compatibleUri ->
+                credentialStore.delete(compatibleUri)
             }
         }
     }
@@ -158,25 +160,10 @@ class Program(
         }
         return CredentialArguments(
             protocol = protocol!!,
-            originHost = host!!,
-            devopsHost = convertDevopsHost(host!!),
+            host = host!!,
             path = path,
             username = username,
             password = password
         )
-    }
-
-    private fun convertDevopsHost(host: String): String {
-        val buildId = System.getenv(BK_CI_PIPELINE_ID)
-        val vmSeqId = System.getenv(BK_CI_BUILD_JOB_ID)
-        val builder = StringBuilder()
-        if (!buildId.isNullOrBlank()) {
-            builder.append(buildId).append(".")
-        }
-        if (!vmSeqId.isNullOrBlank()) {
-            builder.append(vmSeqId).append(".")
-        }
-        builder.append(host)
-        return builder.toString()
     }
 }

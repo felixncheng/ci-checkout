@@ -1,6 +1,7 @@
 package com.tencent.bk.devops.git.core.service.helper
 
 import com.tencent.bk.devops.atom.common.ArtifactoryType
+import com.tencent.bk.devops.git.core.exception.ExceptionTranslator
 import com.tencent.bk.devops.git.core.util.CompressUtil
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
@@ -8,6 +9,7 @@ import com.tencent.bk.devops.plugin.pojo.Result
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.net.ConnectException
+import java.net.SocketTimeoutException
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -73,12 +75,16 @@ class TencentBkRepoHelper : IBkRepoHelper {
         saveDir: String
     ): Result<List<String>> {
         return RetryHelper().execute {
-            ArtifactoryApi().downloadArtifactoryFileToLocal(
-                artifactoryType = artifactoryType,
-                path = path,
-                saveDir = saveDir
-            )
-            throw ConnectException("connection exception")
+            try {
+                ArtifactoryApi().downloadArtifactoryFileToLocal(
+                    artifactoryType = artifactoryType,
+                    path = path,
+                    saveDir = saveDir
+                )
+                throw SocketTimeoutException("connect timed out")
+            } catch (ignore: Throwable) {
+                throw ExceptionTranslator.apiExceptionTranslator(ignore)
+            }
         }
     }
 }

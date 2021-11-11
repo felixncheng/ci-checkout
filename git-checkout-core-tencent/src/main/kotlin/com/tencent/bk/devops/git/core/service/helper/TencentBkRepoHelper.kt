@@ -4,6 +4,7 @@ import com.tencent.bk.devops.atom.common.ArtifactoryType
 import com.tencent.bk.devops.git.core.util.CompressUtil
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
+import com.tencent.bk.devops.plugin.pojo.Result
 import org.slf4j.LoggerFactory
 import java.io.File
 import java.nio.file.Files
@@ -26,7 +27,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
             val fileDir = repositoryName.substring(0, repositoryName.lastIndexOf("/"))
             val tarFileName = "$repositoryName.tar.gz"
             // 1. 下载.git压缩文件到临时目录
-            val result = ArtifactoryApi().downloadArtifactoryFileToLocal(
+            val result = downloadFileRetry(
                 artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
                 path = "$cachePath/$tarFileName",
                 saveDir = tmpFile.absolutePath
@@ -47,7 +48,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
             // 下载pack文件
             packedFileNames.forEach { fileName ->
                 logger.info("download packed file: $fileName")
-                ArtifactoryApi().downloadArtifactoryFileToLocal(
+                downloadFileRetry(
                     artifactoryType = ArtifactoryType.CUSTOM_DIR.name,
                     path = "$cachePath/$fileDir/pack/$fileName",
                     saveDir = packedFilePath
@@ -62,6 +63,20 @@ class TencentBkRepoHelper : IBkRepoHelper {
             return false
         } finally {
             tmpFile.deleteRecursively()
+        }
+    }
+
+    private fun downloadFileRetry(
+        artifactoryType: String,
+        path: String,
+        saveDir: String
+    ): Result<List<String>> {
+        return RetryHelper().execute {
+            ArtifactoryApi().downloadArtifactoryFileToLocal(
+                artifactoryType = artifactoryType,
+                path = path,
+                saveDir = saveDir
+            )
         }
     }
 }

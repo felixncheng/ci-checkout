@@ -7,6 +7,7 @@ import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
 import com.tencent.bk.devops.plugin.pojo.Result
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.net.ConnectException
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -77,6 +78,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
                 path = path,
                 saveDir = saveDir
             )
+            throw ConnectException("connection exception")
         }
     }
 }

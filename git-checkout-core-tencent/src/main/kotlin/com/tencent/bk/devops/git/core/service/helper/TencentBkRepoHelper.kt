@@ -81,7 +81,6 @@ class TencentBkRepoHelper : IBkRepoHelper {
                     path = path,
                     saveDir = saveDir
                 )
-                throw SocketTimeoutException("connect timed out")
             } catch (ignore: Throwable) {
                 throw ExceptionTranslator.apiExceptionTranslator(ignore)
             }

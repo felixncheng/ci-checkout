@@ -66,8 +66,6 @@ object GitConstants {
     const val GIT_TRACE = "GIT_TRACE"
     const val GIT_CREDENTIAL_COMPATIBLEHOST = "credential.compatibleHost"
     const val GIT_REPO_PATH = "GIT_REPO_PATH"
-    const val HOME = "HOME"
-    const val USER_HOME = "user.home"
 
     // auth env
     const val AUTH_SOCKET_VAR = "SSH_AUTH_SOCK"
@@ -120,6 +118,8 @@ object GitConstants {
     // mr专用
     const val BK_CI_GIT_REPO_MR_TARGET_HEAD_COMMIT_ID = "BK_CI_GIT_REPO_MR_TARGET_HEAD_COMMIT_ID"
     const val BK_REPO_GIT_WEBHOOK_MR_BASE_COMMIT = "BK_REPO_GIT_WEBHOOK_MR_BASE_COMMIT"
+    const val BK_CI_GIT_REPO_MR_SOURCE_HEAD_COMMIT_ID = "BK_CI_GIT_REPO_MR_SOURCE_HEAD_COMMIT_ID"
+    const val BK_CI_GIT_REPO_MR_SOURCE_HEAD_COMMIT_COMMENT = "BK_CI_GIT_REPO_MR_SOURCE_HEAD_COMMIT_COMMENT"
 
     const val PIPELINE_MATERIAL_URL = "pipeline.material.url"
     const val PIPELINE_MATERIAL_BRANCHNAME = "pipeline.material.branchName"

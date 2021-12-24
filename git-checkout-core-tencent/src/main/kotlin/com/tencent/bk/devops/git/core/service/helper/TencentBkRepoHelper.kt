@@ -1,7 +1,7 @@
 package com.tencent.bk.devops.git.core.service.helper
 
 import com.tencent.bk.devops.atom.common.ArtifactoryType
-import com.tencent.bk.devops.git.core.exception.ExceptionTranslator
+import com.tencent.bk.devops.git.core.exception.RetryException
 import com.tencent.bk.devops.git.core.util.CompressUtil
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
@@ -74,13 +74,17 @@ class TencentBkRepoHelper : IBkRepoHelper {
     ): Result<List<String>> {
         return RetryHelper().execute {
             try {
+                val file = File(saveDir, path)
+                if (file.exists()) {
+                    file.delete()
+                }
                 ArtifactoryApi().downloadArtifactoryFileToLocal(
                     artifactoryType = artifactoryType,
                     path = path,
                     saveDir = saveDir
                 )
             } catch (ignore: Throwable) {
-                throw ExceptionTranslator.apiExceptionTranslator(ignore)
+                throw RetryException(errorMsg = ignore.message ?: "制品库下载错误")
             }
         }
     }

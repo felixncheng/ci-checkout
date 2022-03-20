@@ -102,8 +102,8 @@ class GitAuthHelper(
         val jobId = System.getenv(BK_CI_BUILD_JOB_ID)
         EnvHelper.addEnvVariable("${CREDENTIAL_JAVA_PATH}_$jobId", getJavaFilePath())
         git.setEnvironmentVariable("${CREDENTIAL_JAVA_PATH}_$jobId", getJavaFilePath())
-        // install()
-        // store()
+        install()
+        store()
     }
 
     private fun install() {
@@ -379,6 +379,7 @@ class GitAuthHelper(
         )
         if (askPass.isNotBlank()) {
             if (File(askPass).exists()) {
+                logger.info("Deleting askpass file $askPass")
                 File(askPass).delete()
             }
             git.tryConfigUnset(configKey = CORE_ASKPASS)
@@ -425,6 +426,11 @@ class GitAuthHelper(
         if (git.isAtLeastVersion(SUPPORT_EMPTY_CRED_HELPER_GIT_VERSION)) {
             // 禁用凭证管理,然后配置core.askpass
             git.tryDisableOtherGitHelpers()
+        } else if (!AgentEnv.isThirdParty()) {
+            git.tryConfigUnset(
+                configKey = GIT_CREDENTIAL_HELPER,
+                configScope = GitConfigScope.GLOBAL
+            )
         }
         logger.info("using core.askpass to set credentials ${settings.username}/******")
         val askpass = if (AgentEnv.getOS() == OSType.WINDOWS) {
@@ -437,7 +443,7 @@ class GitAuthHelper(
     }
 
     private fun createUnixAskpass(): File {
-        val askpass = File.createTempFile("pass", "sh")
+        val askpass = File.createTempFile("pass", ".sh")
         askpass.writeText(
             "#!/bin/sh\n" +
                 "case \"\$1\" in\n" +
@@ -450,7 +456,7 @@ class GitAuthHelper(
     }
 
     private fun createWindowsAskpass(): File {
-        val askpass = File.createTempFile("pass", "bat")
+        val askpass = File.createTempFile("pass", ".bat")
         askpass.writeText(
             "@ECHO OFF\r\n" +
                 "IF %ARG:~0,8%==Username (ECHO ${settings.username})\r\n" +

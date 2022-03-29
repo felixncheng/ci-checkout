@@ -33,7 +33,7 @@ dependencies {
     api(project(":git-checkout-core")) {
         exclude group: "com.tencent.devops.ci-plugins", module: "java-plugin-sdk"
     }
-    compile("com.tencent.bk.devops.atom:java-atom-sdk:1.1.19") {
+    compile("com.tencent.bk.devops.atom:java-atom-sdk:1.1.38") {
         exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk8"
     }
     api("org.apache.commons:commons-compress:1.20")

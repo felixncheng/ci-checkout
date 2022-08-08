@@ -30,6 +30,7 @@ package com.tencent.bk.devops.git.core.api
 import com.tencent.bk.devops.git.core.pojo.api.CommitData
 import com.tencent.bk.devops.git.core.pojo.api.CredentialInfo
 import com.tencent.bk.devops.git.core.pojo.api.GitToken
+import com.tencent.bk.devops.git.core.pojo.api.GithubToken
 import com.tencent.bk.devops.git.core.pojo.api.PipelineBuildMaterial
 import com.tencent.bk.devops.git.core.pojo.api.Repository
 import com.tencent.bk.devops.git.core.pojo.api.RepositoryConfig
@@ -50,6 +51,8 @@ interface IDevopsApi {
     fun getCredential(credentialId: String, publicKey: String): Result<CredentialInfo>
 
     fun getOauthToken(userId: String): Result<GitToken>
+
+    fun getGithubOauthToken(userId: String): Result<GithubToken>
 
     fun getRepository(repositoryConfig: RepositoryConfig): Result<Repository>
 

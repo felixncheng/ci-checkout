@@ -35,6 +35,7 @@ import com.tencent.bk.devops.git.core.constant.GitConstants.GIT_LFS_SKIP_SMUDGE
 import com.tencent.bk.devops.git.core.constant.GitConstants.GIT_TERMINAL_PROMPT
 import com.tencent.bk.devops.git.core.constant.GitConstants.GIT_TRACE
 import com.tencent.bk.devops.git.core.constant.GitConstants.HOME
+import com.tencent.bk.devops.git.core.constant.GitConstants.SUPPORT_CHECKOUT_B_GIT_VERSION
 import com.tencent.bk.devops.git.core.constant.GitConstants.SUPPORT_PARTIAL_CLONE_GIT_VERSION
 import com.tencent.bk.devops.git.core.constant.GitConstants.SUPPORT_RECURSE_SUBMODULES_VERSION
 import com.tencent.bk.devops.git.core.constant.GitConstants.SUPPORT_SUBMODULE_SYNC_RECURSIVE_GIT_VERSION
@@ -429,7 +430,12 @@ class GitCommandManager(
         if (startPoint.isBlank()) {
             args.add(ref)
         } else {
-            args.addAll(listOf("-B", ref, startPoint))
+            if (isAtLeastVersion(SUPPORT_CHECKOUT_B_GIT_VERSION)) {
+                args.addAll(listOf("-B", ref, startPoint))
+            } else {
+                execGit(args = listOf("branch", "-f", ref, startPoint))
+                args.add(ref)
+            }
         }
         execGit(args = args, logType = LogType.PROGRESS)
     }

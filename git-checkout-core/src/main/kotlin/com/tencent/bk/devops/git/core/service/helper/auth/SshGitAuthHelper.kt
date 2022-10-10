@@ -30,6 +30,7 @@ package com.tencent.bk.devops.git.core.service.helper.auth
 import com.tencent.bk.devops.git.core.constant.ContextConstants
 import com.tencent.bk.devops.git.core.constant.GitConstants
 import com.tencent.bk.devops.git.core.enums.AuthHelperType
+import com.tencent.bk.devops.git.core.enums.GitConfigScope
 import com.tencent.bk.devops.git.core.enums.GitProtocolEnum
 import com.tencent.bk.devops.git.core.exception.ParamInvalidException
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
@@ -82,6 +83,14 @@ class SshGitAuthHelper(
             gitInsteadOfHttp(
                 host = host,
                 insteadOfKey = insteadOfKey
+            )
+        }
+        // TODO 后续需要删除,配合工蜂域名切换
+        if (serverInfo.hostName == "git.woa.com") {
+            git.configAdd(
+                configKey = insteadOfKey,
+                configValue = "git@git.code.oa.com:",
+                configScope = GitConfigScope.GLOBAL
             )
         }
     }

@@ -67,6 +67,8 @@ class GitCodeCommandAtomParamInputAdapter(
                 throw ParamInvalidException(errorMsg = "代码库url不能为空")
             }
 
+            // TODO 后续需要删除,配合工蜂域名切换
+            val newRepositoryUrl = repositoryUrl.replace("git.code.oa.com", "git.woa.com")
             // 获取鉴权信息,post action阶段不需要查询凭证
             val authProvider = if (postEntryParam == "True") {
                 EmptyGitAuthProvider()
@@ -93,7 +95,7 @@ class GitCodeCommandAtomParamInputAdapter(
                         AuthUserTokenGitAuthProvider(
                             pipelineStartUserName = pipelineStartUserName,
                             userId = authUserId,
-                            repositoryUrl = repositoryUrl,
+                            repositoryUrl = newRepositoryUrl,
                             devopsApi = devopsApi,
                             scmType = scmType
                         )
@@ -105,7 +107,7 @@ class GitCodeCommandAtomParamInputAdapter(
             var ref: String = refName
             val preMerge = GitUtil.isEnablePreMerge(
                 enableVirtualMergeBranch = enableVirtualMergeBranch,
-                repositoryUrl = repositoryUrl,
+                repositoryUrl = newRepositoryUrl,
                 hookEventType = hookEventType,
                 hookTargetUrl = hookTargetUrl,
                 compatibleHostList = hostNameList
@@ -118,7 +120,7 @@ class GitCodeCommandAtomParamInputAdapter(
             EnvHelper.addEnvVariable(GitConstants.BK_CI_GIT_REPO_CODE_PATH, localPath ?: "")
             EnvHelper.addEnvVariable(
                 key = GitConstants.BK_CI_GIT_REPO_ALIAS_NAME,
-                value = GitUtil.getServerInfo(repositoryUrl).repositoryName
+                value = GitUtil.getServerInfo(newRepositoryUrl).repositoryName
             )
             EnvHelper.addEnvVariable(BK_CI_GIT_REPO_REF, refName)
             EnvHelper.addEnvVariable(GitConstants.BK_CI_GIT_REPO_BRANCH, refName)
@@ -130,10 +132,10 @@ class GitCodeCommandAtomParamInputAdapter(
             EnvHelper.addEnvVariable("bk_repo_taskId_$pipelineTaskId", pipelineTaskId)
             EnvHelper.addEnvVariable("bk_repo_type_$pipelineTaskId", "GIT")
             EnvHelper.addEnvVariable("bk_repo_local_path_$pipelineTaskId", localPath ?: "")
-            EnvHelper.addEnvVariable("bk_repo_code_url_$pipelineTaskId", repositoryUrl)
+            EnvHelper.addEnvVariable("bk_repo_code_url_$pipelineTaskId", newRepositoryUrl)
             EnvHelper.addEnvVariable(
                 key = "bk_repo_auth_type_$pipelineTaskId",
-                value = getAuthType(authType = authType, repositoryUrl = repositoryUrl)
+                value = getAuthType(authType = authType, repositoryUrl = newRepositoryUrl)
             )
             EnvHelper.addEnvVariable(
                 key = "bk_repo_container_id_$pipelineTaskId",
@@ -151,7 +153,7 @@ class GitCodeCommandAtomParamInputAdapter(
                 pipelineStartUserName = pipelineStartUserName,
                 postEntryParam = postEntryParam,
                 scmType = scmType,
-                repositoryUrl = repositoryUrl,
+                repositoryUrl = newRepositoryUrl,
                 repositoryPath = if (localPath.isNullOrBlank()) {
                     File(bkWorkspace)
                 } else {

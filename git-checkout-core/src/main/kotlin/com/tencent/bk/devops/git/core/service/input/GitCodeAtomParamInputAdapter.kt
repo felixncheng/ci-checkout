@@ -121,10 +121,12 @@ class GitCodeAtomParamInputAdapter(
             }
             EnvHelper.addEnvVariable(GitConstants.BK_CI_GIT_REPO_REF, ref)
 
+            // TODO 后续需要删除,配合工蜂域名切换
+            val repositoryUrl = repository.url.replace("git.code.oa.com", "git.woa.com")
             // 3. 确定是否开启pre-merge功能
             val preMerge = GitUtil.isEnablePreMerge(
                 enableVirtualMergeBranch = enableVirtualMergeBranch,
-                repositoryUrl = repository.url,
+                repositoryUrl = repositoryUrl,
                 hookEventType = hookEventType,
                 hookTargetUrl = hookTargetUrl,
                 compatibleHostList = compatibleHostList
@@ -154,13 +156,13 @@ class GitCodeAtomParamInputAdapter(
             EnvHelper.addEnvVariable(BK_CI_GIT_REPO_BRANCH, branchName)
             EnvHelper.addEnvVariable(BK_CI_GIT_REPO_TAG, tagName ?: "")
 
-            EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_URL, repository.url)
+            EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_URL, repositoryUrl)
             EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_NAME, repository.projectName)
             EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_ALIAS_NAME, repository.aliasName)
             EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_CODE_PATH, localPath ?: "")
             EnvHelper.addEnvVariable(DEVOPS_GIT_REPO_BRANCH, branchName)
 
-            EnvHelper.addEnvVariable("$PIPELINE_MATERIAL_URL.${repositoryConfig.getRepositoryId()}", repository.url)
+            EnvHelper.addEnvVariable("$PIPELINE_MATERIAL_URL.${repositoryConfig.getRepositoryId()}", repositoryUrl)
             EnvHelper.addEnvVariable("$PIPELINE_MATERIAL_BRANCHNAME.${repositoryConfig.getRepositoryId()}", ref)
             EnvHelper.addEnvVariable(
                 key = "$PIPELINE_MATERIAL_ALIASNAME.${repositoryConfig.getRepositoryId()}",
@@ -182,7 +184,7 @@ class GitCodeAtomParamInputAdapter(
 
             EnvHelper.addEnvVariable(
                 key = BK_CI_GIT_URLS,
-                value = System.getenv(BK_CI_GIT_URLS)?.let { "$it$PARAM_SEPARATOR${repository.url}" } ?: repository.url
+                value = System.getenv(BK_CI_GIT_URLS)?.let { "$it$PARAM_SEPARATOR${repositoryUrl}" } ?: repositoryUrl
             )
             EnvHelper.addEnvVariable(
                 key = DEVOPS_GIT_BRANCHES,
@@ -203,7 +205,7 @@ class GitCodeAtomParamInputAdapter(
                 pipelineStartUserName = pipelineStartUserName,
                 postEntryParam = postEntryParam,
                 scmType = RepositoryUtils.getScmType(repository),
-                repositoryUrl = repository.url,
+                repositoryUrl = repositoryUrl,
                 repositoryPath = if (localPath.isNullOrBlank()) {
                     File(bkWorkspace)
                 } else {

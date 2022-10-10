@@ -74,6 +74,14 @@ abstract class HttpGitAuthHelper(
                 insteadOfKey = insteadOfKey
             )
         }
+        // TODO 后续需要删除,配合工蜂域名切换
+        if (serverInfo.hostName == "git.woa.com") {
+            git.configAdd(
+                configKey = insteadOfKey,
+                configValue = "http://git.code.oa.com/",
+                configScope = GitConfigScope.GLOBAL
+            )
+        }
     }
 
     override fun unsetInsteadOf() {

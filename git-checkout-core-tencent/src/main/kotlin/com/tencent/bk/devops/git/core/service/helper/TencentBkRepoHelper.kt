@@ -23,6 +23,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
         repositoryUrl: String
     ): Boolean {
         val tmpFile = Files.createTempDirectory("_checkout").toFile()
+        val cacheLockFile = Paths.get(repositoryPath, ".git", "cache.lock").toFile()
         try {
             val repositoryName = GitUtil.getServerInfo(repositoryUrl).repositoryName
             val fileDir = repositoryName.substring(0, repositoryName.lastIndexOf("/"))
@@ -46,6 +47,7 @@ class TencentBkRepoHelper : IBkRepoHelper {
             }
             logger.info("packed files list: $packedFileNames")
             val packedFilePath = Paths.get(repositoryPath, ".git", "objects", "pack").normalize().toString()
+            cacheLockFile.createNewFile()
             // 下载pack文件
             packedFileNames.forEach { fileName ->
                 logger.info("download packed file: $fileName")
@@ -63,6 +65,9 @@ class TencentBkRepoHelper : IBkRepoHelper {
             logger.error("download from cache repo failed:${ignore.message}")
             return false
         } finally {
+            if (cacheLockFile.exists()) {
+                cacheLockFile.delete()
+            }
             tmpFile.deleteRecursively()
         }
     }

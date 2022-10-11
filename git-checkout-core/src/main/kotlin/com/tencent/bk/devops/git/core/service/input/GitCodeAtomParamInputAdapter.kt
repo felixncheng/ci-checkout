@@ -122,7 +122,10 @@ class GitCodeAtomParamInputAdapter(
             EnvHelper.addEnvVariable(GitConstants.BK_CI_GIT_REPO_REF, ref)
 
             // TODO 后续需要删除,配合工蜂域名切换
-            val repositoryUrl = repository.url.replace("git.code.oa.com", "git.woa.com")
+            val repositoryUrl =
+                repository.url.replace("http://git.code.oa.com", "https://git.woa.com")
+                    .replace("https://git.code.oa.com", "https://git.woa.com")
+                    .replace("git@git.code.oa.com:", "git@git.woa.com:")
             // 3. 确定是否开启pre-merge功能
             val preMerge = GitUtil.isEnablePreMerge(
                 enableVirtualMergeBranch = enableVirtualMergeBranch,

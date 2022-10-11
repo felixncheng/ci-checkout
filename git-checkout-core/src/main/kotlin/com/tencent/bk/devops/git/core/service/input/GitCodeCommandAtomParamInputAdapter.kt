@@ -68,7 +68,10 @@ class GitCodeCommandAtomParamInputAdapter(
             }
 
             // TODO 后续需要删除,配合工蜂域名切换
-            val newRepositoryUrl = repositoryUrl.replace("git.code.oa.com", "git.woa.com")
+            val newRepositoryUrl =
+                repositoryUrl.replace("http://git.code.oa.com", "https://git.woa.com")
+                    .replace("https://git.code.oa.com", "https://git.woa.com")
+                    .replace("git@git.code.oa.com:", "git@git.woa.com:")
             // 获取鉴权信息,post action阶段不需要查询凭证
             val authProvider = if (postEntryParam == "True") {
                 EmptyGitAuthProvider()

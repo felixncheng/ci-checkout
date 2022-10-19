@@ -106,7 +106,6 @@ class GitSourceProvider(
             if (settings.persistCredentials) {
                 authHelper.removeAuth()
             }
-            Thread.sleep(600000)
         }
     }
 }

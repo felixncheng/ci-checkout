@@ -302,10 +302,6 @@ class GitCommandManager(
         return args
     }
 
-    fun config() {
-        execGit(args = listOf("config", "-l"))
-    }
-
     private fun isNotHomeEnv(): Boolean {
         return AgentEnv.getOS() != OSType.WINDOWS && System.getenv(HOME) == null && gitEnv[HOME] == null
     }

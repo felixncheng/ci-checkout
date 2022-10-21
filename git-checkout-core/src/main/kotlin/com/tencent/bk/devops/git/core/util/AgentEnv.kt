@@ -57,5 +57,10 @@ object AgentEnv {
     }
 
     @JvmStatic
-    fun isThirdParty() = SdkEnv.getSdkHeader()[Header.AUTH_HEADER_DEVOPS_BUILD_TYPE] == "AGENT"
+    fun isThirdParty() = SdkEnv.getSdkHeader()[Header.AUTH_HEADER_DEVOPS_BUILD_TYPE] == "AGENT" || isPcgDocker()
+
+    /**
+     * pcg docker不会关机,导致修改全局配置会对下次构建生效,所以也当做第三方构建机使用
+     */
+    private fun isPcgDocker() = System.getenv("DEVOPS_SLAVE_ENVIRONMENT") == "pcg-devcloud"
 }

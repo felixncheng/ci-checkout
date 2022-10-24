@@ -52,6 +52,7 @@ import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_SUBMODUL
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_TOTAL_SIZE
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_TRANSFER_RATE
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_USER_ID
+import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_WOA_PROXY
 import com.tencent.bk.devops.git.core.constant.GitConstants
 import com.tencent.bk.devops.git.core.constant.GitConstants.BK_CI_ATOM_CODE
 import com.tencent.bk.devops.git.core.enums.FetchStrategy
@@ -172,7 +173,8 @@ class GitCheckoutRunner {
                     gitVersion = EnvHelper.getContext(CONTEXT_GIT_VERSION) ?: "",
                     osType = AgentEnv.getOS().name,
                     jobType = SdkEnv.getSdkHeader()[Header.AUTH_HEADER_DEVOPS_BUILD_TYPE] ?: "",
-                    channel = System.getenv("BK_CI_START_CHANNEL") ?: ""
+                    channel = System.getenv("BK_CI_START_CHANNEL") ?: "",
+                    woaProxy = EnvHelper.getContext(CONTEXT_WOA_PROXY)?.toInt() ?: 0
                 )
             }
             ServiceLoader.load(IGitMetricsHelper::class.java).firstOrNull()

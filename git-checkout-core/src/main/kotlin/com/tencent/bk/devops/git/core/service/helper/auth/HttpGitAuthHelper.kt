@@ -79,6 +79,11 @@ abstract class HttpGitAuthHelper(
                 configValue = "http://git.code.oa.com/",
                 configScope = GitConfigScope.GLOBAL
             )
+            git.configAdd(
+                configKey = insteadOfKey,
+                configValue = "https://git.code.oa.com/",
+                configScope = GitConfigScope.GLOBAL
+            )
         }
     }
 

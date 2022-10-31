@@ -36,7 +36,7 @@ import com.tencent.bk.devops.git.core.util.EnvHelper
 import org.slf4j.LoggerFactory
 import java.io.File
 
-class GitSubmodulesHandler(
+open class GitSubmodulesHandler(
     private val settings: GitSourceSettings,
     private val git: GitCommandManager
 ) : IGitHandler {
@@ -55,7 +55,12 @@ class GitSubmodulesHandler(
                 }
                 logger.groupStart("Fetching submodules")
                 git.submoduleSync(recursive = nestedSubmodules, path = submodulesPath)
-                submoduleClean()
+                if (pullStrategy == PullStrategy.REVERT_UPDATE) {
+                    git.submoduleForeach(
+                        command = "${submoduleCleanCommand().joinToString(";")} || true",
+                        recursive = nestedSubmodules
+                    )
+                }
                 git.submoduleUpdate(
                     recursive = nestedSubmodules,
                     path = submodulesPath,
@@ -79,10 +84,7 @@ class GitSubmodulesHandler(
         }
     }
 
-    private fun GitSourceSettings.submoduleClean() {
-        if (pullStrategy != PullStrategy.REVERT_UPDATE) {
-            return
-        }
+    protected fun GitSourceSettings.submoduleCleanCommand(): List<String> {
         val commands = mutableListOf<String>()
         commands.add("git reset --hard")
         if (enableGitClean) {
@@ -95,9 +97,6 @@ class GitSubmodulesHandler(
             }
             commands.add(builder.toString())
         }
-        git.submoduleForeach(
-            command = "${commands.joinToString(";")} || true",
-            recursive = nestedSubmodules
-        )
+        return commands
     }
 }

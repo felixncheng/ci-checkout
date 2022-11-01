@@ -58,12 +58,15 @@ abstract class AbGitAuthHelper(
     protected val authInfo = settings.authInfo
 
     override fun configGlobalAuth() {
-        if (!AgentEnv.isThirdParty()) {
-            // 蓝盾默认镜像中有insteadOf,应该卸载,不然在凭证传递到下游插件时会导致凭证失效
+        if (settings.enableGlobalInsteadOf && AgentEnv.isDocker()) {
             unsetInsteadOf()
             insteadOf()
             configGlobalAuthCommand()
         } else {
+            // 如果构建机上有git insteadOf http,应该卸载,不然凭证会失败.只清理docker构建机,第三方构建机不清理
+            if (AgentEnv.isDocker() && serverInfo.httpProtocol) {
+                unsetInsteadOf()
+            }
             /**
              * 第三方构建机,为了不污染第三方构建机用户git环境,采用临时覆盖HOME环境变量,然后再执行insteadOf命令
              */
@@ -79,7 +82,6 @@ abstract class AbGitAuthHelper(
     }
 
     override fun removeGlobalAuth() {
-        if (!AgentEnv.isThirdParty()) return
         val gitXdgConfigHome = git.removeEnvironmentVariable(GitConstants.XDG_CONFIG_HOME)
         if (!gitXdgConfigHome.isNullOrBlank()) {
             val gitXdgConfigFile = Paths.get(gitXdgConfigHome, "git", "config")
@@ -93,26 +95,27 @@ abstract class AbGitAuthHelper(
             repositoryDir = File(settings.repositoryPath),
             recursive = settings.nestedSubmodules
         ) { submodule ->
-            val moduleServerInfo = GitUtil.getServerInfo(submodule.url)
-            // 如果是相同的git服务端,但是域名不同,则执行insteadOf命令
-            // .gitmodules中声明了子模块,但是目录被删除了,这种子模块不会被初始化
-            if (getHostList().contains(moduleServerInfo.hostName) && File(submodule.absolutePath).exists()) {
-                logger.info(
-                    "enter '${submodule.absolutePath.removePrefix(settings.repositoryPath).removePrefix("/")}'"
-                )
-                val commands = mutableListOf<String>()
-                configSubmoduleAuthCommand(moduleServerInfo, commands)
-                // 如果schema://HOSTNAME不相同,则统一转换成主库的协议拉取
-                if (moduleServerInfo.origin != serverInfo.origin) {
-                    submoduleInsteadOf(moduleServerInfo, commands)
+            try {
+                val moduleServerInfo = GitUtil.getServerInfo(submodule.url)
+                // 如果是相同的git服务端,但是域名不同,则执行insteadOf命令
+                // .gitmodules中声明了子模块,但是目录被删除了,这种子模块不会被初始化
+                if (getHostList().contains(moduleServerInfo.hostName) && File(submodule.absolutePath).exists()) {
+                    val commands = mutableListOf<String>()
+                    configSubmoduleAuthCommand(moduleServerInfo, commands)
+                    // 如果schema://HOSTNAME不相同,则统一转换成主库的协议拉取
+                    if (moduleServerInfo.origin != serverInfo.origin) {
+                        submoduleInsteadOf(moduleServerInfo, commands)
+                    }
+                    CommandUtil.execute(
+                        command = commands.joinToString("\n"),
+                        workingDirectory = File(submodule.absolutePath),
+                        printLogger = true,
+                        logLevel = CommandLogLevel.DEBUG,
+                        allowAllExitCodes = true
+                    )
                 }
-                CommandUtil.execute(
-                    command = commands.joinToString("\n"),
-                    workingDirectory = File(submodule.absolutePath),
-                    printLogger = true,
-                    logLevel = CommandLogLevel.DEBUG,
-                    allowAllExitCodes = true
-                )
+            } catch (ignore: Throwable) {
+                logger.debug("Failed to config ${submodule.name} auth")
             }
         }
     }
@@ -122,25 +125,26 @@ abstract class AbGitAuthHelper(
             repositoryDir = File(settings.repositoryPath),
             recursive = settings.nestedSubmodules
         ) { submodule ->
-            val moduleServerInfo = GitUtil.getServerInfo(submodule.url)
-            // 如果是相同的git服务端,但是域名不同,则执行unset insteadOf命令
-            // .gitmodules中声明了子模块,但是目录被删除了,这种子模块不会被初始化
-            if (getHostList().contains(moduleServerInfo.hostName) && File(submodule.absolutePath).exists()) {
-                logger.info(
-                    "enter '${submodule.absolutePath.removePrefix(settings.repositoryPath).removePrefix("/")}'"
-                )
-                val commands = mutableListOf<String>()
-                removeSubmoduleAuthCommand(moduleServerInfo, commands)
-                if (moduleServerInfo.origin != serverInfo.origin) {
-                    submoduleUnsetInsteadOf(moduleServerInfo, commands)
+            try {
+                val moduleServerInfo = GitUtil.getServerInfo(submodule.url)
+                // 如果是相同的git服务端,但是域名不同,则执行unset insteadOf命令
+                // .gitmodules中声明了子模块,但是目录被删除了,这种子模块不会被初始化
+                if (getHostList().contains(moduleServerInfo.hostName) && File(submodule.absolutePath).exists()) {
+                    val commands = mutableListOf<String>()
+                    removeSubmoduleAuthCommand(moduleServerInfo, commands)
+                    if (moduleServerInfo.origin != serverInfo.origin) {
+                        submoduleUnsetInsteadOf(moduleServerInfo, commands)
+                    }
+                    CommandUtil.execute(
+                        command = commands.joinToString("\n"),
+                        workingDirectory = File(submodule.absolutePath),
+                        printLogger = true,
+                        logLevel = CommandLogLevel.DEBUG,
+                        allowAllExitCodes = true
+                    )
                 }
-                CommandUtil.execute(
-                    command = commands.joinToString("\n"),
-                    workingDirectory = File(submodule.absolutePath),
-                    printLogger = true,
-                    logLevel = CommandLogLevel.DEBUG,
-                    allowAllExitCodes = true
-                )
+            } catch (ignore: Throwable) {
+                logger.debug("Failed to remove ${submodule.name} auth")
             }
         }
     }

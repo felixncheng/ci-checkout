@@ -31,5 +31,6 @@ enum class AuthHelperType {
     CUSTOM_CREDENTIAL,
     STORE_CREDENTIAL,
     USERNAME_PASSWORD,
+    PLAINTEXT,
     SSH
 }

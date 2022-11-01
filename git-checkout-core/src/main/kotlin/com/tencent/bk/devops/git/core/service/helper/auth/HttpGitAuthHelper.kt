@@ -62,6 +62,10 @@ abstract class HttpGitAuthHelper(
     override fun insteadOf() {
         val insteadOfHosts = getHostList()
         val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
+        git.tryConfigUnset(
+            configKey = insteadOfKey,
+            configScope = GitConfigScope.GLOBAL
+        )
         insteadOfHosts.forEach { host ->
             httpInsteadOfGit(
                 host = host,
@@ -87,7 +91,6 @@ abstract class HttpGitAuthHelper(
         val insteadOfHosts = getHostList()
         insteadOfHosts.forEach { host ->
             unsetGitInsteadOfHttp(host = host)
-            unsetHttpInsteadOfGit(host = host)
         }
     }
 

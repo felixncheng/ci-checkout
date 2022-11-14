@@ -59,9 +59,10 @@ class WoaProxyHandler(
                 if (configContent.contains("git.code.oa.com") && !configContent.contains("git.woa.com")) {
                     EnvHelper.putContext(ContextConstants.CONTEXT_WOA_PROXY, "1")
                     logger.warn("add 'git.woa.com' host to ${sshConfigFile.absolutePath}")
+                    // 有的镜像最后没有换行符,需补充
+                    sshConfigFile.appendText("\n")
                     sshConfigFile.appendText("Host git.woa.com\n")
                     sshConfigFile.appendText("StrictHostKeyChecking no\n")
-                    sshConfigFile.appendText("HostName git.woa.com\n")
                     sshConfigFile.appendText("Port 22\n")
                 }
             }

@@ -82,23 +82,18 @@ abstract class AbGitAuthHelper(
         }
         if (AgentEnv.isDocker() && serverInfo.httpProtocol) {
             // TODO 后续需要删除,配合工蜂域名切换
-            val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
             if (serverInfo.hostName == "git.woa.com") {
-                val insteadOfs = git.tryConfigGetAll(insteadOfKey)
-                if (!insteadOfs.contains("http://git.code.oa.com/")) {
-                    git.configAdd(
-                        configKey = insteadOfKey,
-                        configValue = "http://git.code.oa.com/",
-                        configScope = GitConfigScope.GLOBAL
-                    )
-                }
-                if (!insteadOfs.contains("https://git.code.oa.com/")) {
-                    git.configAdd(
-                        configKey = insteadOfKey,
-                        configValue = "https://git.code.oa.com/",
-                        configScope = GitConfigScope.GLOBAL
-                    )
-                }
+                val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
+                git.configAdd(
+                    configKey = insteadOfKey,
+                    configValue = "http://git.code.oa.com/",
+                    configScope = GitConfigScope.GLOBAL
+                )
+                git.configAdd(
+                    configKey = insteadOfKey,
+                    configValue = "https://git.code.oa.com/",
+                    configScope = GitConfigScope.GLOBAL
+                )
             }
         }
     }

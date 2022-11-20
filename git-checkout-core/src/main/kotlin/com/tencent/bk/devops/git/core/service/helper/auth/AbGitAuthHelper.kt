@@ -80,6 +80,34 @@ abstract class AbGitAuthHelper(
             configXdgAuthCommand()
             configureXDGConfig()
         }
+        if (AgentEnv.isDocker() && serverInfo.httpProtocol) {
+            // TODO 后续需要删除,配合工蜂域名切换
+            val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
+            if (serverInfo.hostName == "git.woa.com") {
+                if (!git.configExists(
+                        configKey = insteadOfKey,
+                        configValueRegex = "http://git.code.oa.com/"
+                    )
+                ) {
+                    git.configAdd(
+                        configKey = insteadOfKey,
+                        configValue = "http://git.code.oa.com/",
+                        configScope = GitConfigScope.GLOBAL
+                    )
+                }
+                if (!git.configExists(
+                        configKey = insteadOfKey,
+                        configValueRegex = "https://git.code.oa.com/"
+                    )
+                ) {
+                    git.configAdd(
+                        configKey = insteadOfKey,
+                        configValue = "https://git.code.oa.com/",
+                        configScope = GitConfigScope.GLOBAL
+                    )
+                }
+            }
+        }
     }
 
     override fun removeGlobalAuth() {

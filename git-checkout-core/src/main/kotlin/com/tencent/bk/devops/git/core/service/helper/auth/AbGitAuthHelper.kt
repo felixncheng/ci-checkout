@@ -86,7 +86,7 @@ abstract class AbGitAuthHelper(
             if (serverInfo.hostName == "git.woa.com") {
                 if (!git.configExists(
                         configKey = insteadOfKey,
-                        configValueRegex = "git.code.oa.com"
+                        configValueRegex = "http:\\/\\/git.code.oa.com\\/"
                     )
                 ) {
                     git.configAdd(
@@ -94,6 +94,12 @@ abstract class AbGitAuthHelper(
                         configValue = "http://git.code.oa.com/",
                         configScope = GitConfigScope.GLOBAL
                     )
+                }
+                if (!git.configExists(
+                        configKey = insteadOfKey,
+                        configValueRegex = "https:\\/\\/git.code.oa.com\\/"
+                    )
+                ) {
                     git.configAdd(
                         configKey = insteadOfKey,
                         configValue = "https://git.code.oa.com/",

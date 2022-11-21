@@ -34,7 +34,7 @@ dependencies {
         exclude group: "com.tencent.devops.ci-plugins", module: "java-plugin-sdk"
         exclude group: "org.bouncycastle", module: "bcprov-jdk15on"
     }
-    compile("com.tencent.bk.devops.atom:java-atom-sdk:1.1.43") {
+    compile("com.tencent.bk.devops.atom:java-atom-sdk:1.1.50") {
         exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk8"
         exclude group: "org.bouncycastle", module: "bcprov-jdk15to18"
     }

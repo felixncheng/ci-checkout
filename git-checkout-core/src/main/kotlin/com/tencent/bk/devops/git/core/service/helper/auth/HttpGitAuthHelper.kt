@@ -29,6 +29,7 @@ package com.tencent.bk.devops.git.core.service.helper.auth
 
 import com.tencent.bk.devops.git.core.constant.GitConstants
 import com.tencent.bk.devops.git.core.enums.CredentialActionEnum
+import com.tencent.bk.devops.git.core.enums.GitConfigScope
 import com.tencent.bk.devops.git.core.pojo.CredentialArguments
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
 import com.tencent.bk.devops.git.core.pojo.ServerInfo
@@ -141,5 +142,20 @@ abstract class HttpGitAuthHelper(
                 action.invoke(protocol, host)
             }
         }
+    }
+
+    override fun doWoaInsteadOf() {
+        // TODO 后续需要删除,配合工蜂域名切换
+        val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "http://git.code.oa.com/",
+            configScope = GitConfigScope.GLOBAL
+        )
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "https://git.code.oa.com/",
+            configScope = GitConfigScope.GLOBAL
+        )
     }
 }

@@ -87,14 +87,6 @@ class SshGitAuthHelper(
                 insteadOfKey = insteadOfKey
             )
         }
-        // TODO 后续需要删除,配合工蜂域名切换
-        if (serverInfo.hostName == "git.woa.com") {
-            git.configAdd(
-                configKey = insteadOfKey,
-                configValue = "git@git.code.oa.com:",
-                configScope = GitConfigScope.GLOBAL
-            )
-        }
     }
 
     override fun unsetInsteadOf() {
@@ -123,5 +115,15 @@ class SshGitAuthHelper(
     ) {
         val insteadOfKey = "url.${serverInfo.origin}:.insteadOf"
         commands.add("git config --unset-all $insteadOfKey")
+    }
+
+    override fun doWoaInsteadOf() {
+        // TODO 后续需要删除,配合工蜂域名切换
+        val insteadOfKey = "url.git@${serverInfo.hostName}:.insteadof"
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "git@git.code.oa.com:",
+            configScope = GitConfigScope.GLOBAL
+        )
     }
 }

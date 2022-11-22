@@ -147,20 +147,15 @@ abstract class HttpGitAuthHelper(
     override fun woaInsteadOf() {
         // TODO 后续需要删除,配合工蜂域名切换
         val insteadOfKey = "url.${serverInfo.origin}/.insteadOf"
-        val insteadOfValues = git.tryConfigGetAll(configKey = insteadOfKey, configScope = GitConfigScope.GLOBAL)
-        if (!insteadOfValues.contains("http://git.code.oa.com/")) {
-            git.configAdd(
-                configKey = insteadOfKey,
-                configValue = "http://git.code.oa.com/",
-                configScope = GitConfigScope.GLOBAL
-            )
-        }
-        if (!insteadOfValues.contains("https://git.code.oa.com/")) {
-            git.configAdd(
-                configKey = insteadOfKey,
-                configValue = "https://git.code.oa.com/",
-                configScope = GitConfigScope.GLOBAL
-            )
-        }
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "http://git.code.oa.com/",
+            configScope = GitConfigScope.GLOBAL
+        )
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "https://git.code.oa.com/",
+            configScope = GitConfigScope.GLOBAL
+        )
     }
 }

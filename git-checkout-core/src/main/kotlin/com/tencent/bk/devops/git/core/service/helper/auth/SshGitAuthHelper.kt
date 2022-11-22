@@ -117,12 +117,18 @@ class SshGitAuthHelper(
         commands.add("git config --unset-all $insteadOfKey")
     }
 
-    override fun doWoaInsteadOf() {
+    override fun woaInsteadOf() {
         // TODO 后续需要删除,配合工蜂域名切换
         val insteadOfKey = "url.git@${serverInfo.hostName}:.insteadof"
         git.configAdd(
             configKey = insteadOfKey,
             configValue = "git@git.code.oa.com:",
+            configScope = GitConfigScope.GLOBAL
+        )
+        // 默认镜像有git@git.code.oa.com:.insteadOf=https://git.code.oa.com/,需要改成git@git.woa.com
+        git.configAdd(
+            configKey = insteadOfKey,
+            configValue = "https://git.code.oa.com/",
             configScope = GitConfigScope.GLOBAL
         )
     }

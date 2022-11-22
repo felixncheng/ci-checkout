@@ -62,13 +62,11 @@ abstract class AbGitAuthHelper(
         if (settings.enableGlobalInsteadOf && AgentEnv.isDocker()) {
             unsetInsteadOf()
             insteadOf()
-            woaInsteadOf()
             configGlobalAuthCommand()
         } else {
             // 如果构建机上有git insteadOf http,应该卸载,不然凭证会失败.只清理docker构建机,第三方构建机不清理
             if (AgentEnv.isDocker()) {
                 unsetInsteadOf()
-                woaInsteadOf()
             }
             /**
              * 第三方构建机,为了不污染第三方构建机用户git环境,采用临时覆盖HOME环境变量,然后再执行insteadOf命令
@@ -81,6 +79,13 @@ abstract class AbGitAuthHelper(
             insteadOf()
             configXdgAuthCommand()
             configureXDGConfig()
+        }
+        // 如果在devcloud docker中，则加上woa配置
+        if (!AgentEnv.isThirdDocker() &&
+            !AgentEnv.isThirdParty() &&
+            serverInfo.hostName == "git.woa.com"
+        ) {
+            woaInsteadOf()
         }
     }
 
@@ -183,16 +188,7 @@ abstract class AbGitAuthHelper(
         commands: MutableList<String>
     )
 
-    /**
-     * 工蜂域名迁移,需要把insteadOf配置全局生效
-     */
-    fun woaInsteadOf() {
-        if (serverInfo.hostName == "git.woa.com") {
-            doWoaInsteadOf()
-        }
-    }
-
-    open fun doWoaInsteadOf() = Unit
+    open fun woaInsteadOf() = Unit
 
     /**
      * 子类添加全局配置 expand

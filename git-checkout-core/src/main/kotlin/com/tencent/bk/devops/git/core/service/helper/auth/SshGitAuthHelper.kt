@@ -136,5 +136,13 @@ class SshGitAuthHelper(
                 configScope = GitConfigScope.GLOBAL
             )
         }
+        if (!insteadOfValues.contains("https://git.woa.com/")) {
+            // 默认镜像有git@git.code.oa.com:.insteadOf=https://git.code.oa.com/,需要改成git@git.woa.com
+            git.configAdd(
+                configKey = insteadOfKey,
+                configValue = "https://git.woa.com/",
+                configScope = GitConfigScope.GLOBAL
+            )
+        }
     }
 }

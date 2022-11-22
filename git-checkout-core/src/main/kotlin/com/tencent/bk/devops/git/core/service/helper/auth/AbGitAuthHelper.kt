@@ -81,9 +81,7 @@ abstract class AbGitAuthHelper(
             configureXDGConfig()
         }
         // 如果在devcloud docker中，则加上woa配置
-        if (!AgentEnv.isThirdDocker() &&
-            !AgentEnv.isThirdParty() &&
-            serverInfo.hostName == "git.woa.com"
+        if (AgentEnv.isDocker() && serverInfo.hostName == "git.woa.com"
         ) {
             woaInsteadOf()
         }

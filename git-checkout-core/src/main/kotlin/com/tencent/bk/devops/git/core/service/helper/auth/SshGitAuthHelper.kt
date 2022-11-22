@@ -120,7 +120,7 @@ class SshGitAuthHelper(
     override fun woaInsteadOf() {
         // TODO 后续需要删除,配合工蜂域名切换
         val insteadOfKey = "url.git@${serverInfo.hostName}:.insteadof"
-        val insteadOfValues = git.tryConfigGetAll(insteadOfKey)
+        val insteadOfValues = git.tryConfigGetAll(configKey = insteadOfKey, configScope = GitConfigScope.GLOBAL)
         if (!insteadOfValues.contains("git@git.code.oa.com:")) {
             git.configAdd(
                 configKey = insteadOfKey,

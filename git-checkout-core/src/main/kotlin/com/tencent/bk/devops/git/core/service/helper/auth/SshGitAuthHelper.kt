@@ -38,11 +38,16 @@ import com.tencent.bk.devops.git.core.pojo.ServerInfo
 import com.tencent.bk.devops.git.core.service.GitCommandManager
 import com.tencent.bk.devops.git.core.util.EnvHelper
 import com.tencent.bk.devops.git.core.util.SSHAgentUtils
+import org.slf4j.LoggerFactory
 
 class SshGitAuthHelper(
     private val git: GitCommandManager,
     private val settings: GitSourceSettings
 ) : AbGitAuthHelper(git = git, settings = settings) {
+
+    companion object {
+        private val logger = LoggerFactory.getLogger(SshGitAuthHelper::class.java)
+    }
 
     override fun removePreviousAuth() {
         val insteadOfKey = git.tryConfigGet(configKey = GitConstants.GIT_CREDENTIAL_INSTEADOF_KEY)
@@ -125,5 +130,29 @@ class SshGitAuthHelper(
             configValue = "git@git.code.oa.com:",
             configScope = GitConfigScope.GLOBAL
         )
+    }
+
+    /**
+     * 蓝盾默认镜像中缓存了
+     * url.git@git.woa.com.insteadOf https://git.woa.com/
+     * url.git@git.code.oa.com.insteadOf https://git.code.oa.com/
+     * 如果没有全局替换insteadOf,需要还原
+     */
+    override fun revertInsteadOf() {
+        try {
+            val insteadOfValues = EnvHelper.getContext(ContextConstants.CONTEXT_BACKUP_INSTEADOF)
+            if (!insteadOfValues.isNullOrBlank()) {
+                insteadOfValues.split(GitConstants.PARAM_SEPARATOR).forEach { values ->
+                    val split = values.split(" ")
+                    git.configAdd(
+                        configKey = split[0].replace("git.code.oa.com", "git.woa.com"),
+                        configValue = split[1],
+                        configScope = GitConfigScope.GLOBAL
+                    )
+                }
+            }
+        } catch (ignore: Exception) {
+            logger.warn("failed to revert global insteadof")
+        }
     }
 }

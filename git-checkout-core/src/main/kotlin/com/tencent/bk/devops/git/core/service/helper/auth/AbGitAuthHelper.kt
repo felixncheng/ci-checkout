@@ -88,6 +88,9 @@ abstract class AbGitAuthHelper(
             logger.info("Temporarily overriding HOME='$tempHomePath' for fetching submodules")
             git.setEnvironmentVariable(GitConstants.HOME, tempHomePath.toString())
             insteadOf()
+            if (!AgentEnv.isDocker() && serverInfo.hostName == "git.woa.com") {
+                woaInsteadOf()
+            }
             configXdgAuthCommand()
             configureXDGConfig()
         }

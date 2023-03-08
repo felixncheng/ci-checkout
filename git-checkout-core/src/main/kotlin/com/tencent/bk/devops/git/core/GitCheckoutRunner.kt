@@ -56,7 +56,6 @@ import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_USER_ID
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_WOA_PROXY
 import com.tencent.bk.devops.git.core.constant.GitConstants
 import com.tencent.bk.devops.git.core.constant.GitConstants.BK_CI_ATOM_CODE
-import com.tencent.bk.devops.git.core.enums.FetchStrategy
 import com.tencent.bk.devops.git.core.enums.GitProtocolEnum
 import com.tencent.bk.devops.git.core.exception.TaskExecuteException
 import com.tencent.bk.devops.git.core.pojo.GitMetricsInfo
@@ -187,7 +186,7 @@ class GitCheckoutRunner {
     }
 
     private fun printSummaryLog() {
-        val summary = StringBuilder("This build")
+        val summary = StringBuilder("This build ")
         if (EnvHelper.getContext(CONTEXT_GIT_PROTOCOL) == GitProtocolEnum.HTTP.name &&
             EnvHelper.getContext(CONTEXT_USER_ID) != null
         ) {

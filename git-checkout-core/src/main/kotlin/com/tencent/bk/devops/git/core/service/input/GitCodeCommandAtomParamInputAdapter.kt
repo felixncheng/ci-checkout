@@ -65,7 +65,7 @@ class GitCodeCommandAtomParamInputAdapter(
     override fun getInputs(): GitSourceSettings {
         with(input) {
             if (repositoryUrl.isBlank()) {
-                throw ParamInvalidException(errorMsg = "代码库url不能为空")
+                throw ParamInvalidException(errorMsg = "Repository url cannot be empty")
             }
 
             // TODO 后续需要删除,配合工蜂域名切换

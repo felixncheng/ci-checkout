@@ -21,7 +21,7 @@ class GitScmService(
     fun getGitProjectId(): Long? {
         return try {
             getGitApi().getProjectId()
-        } catch (e: RemoteServiceException) {
+        } catch (e: ApiException) {
             logger.warn("can't to get gitProjectId")
             null
         }

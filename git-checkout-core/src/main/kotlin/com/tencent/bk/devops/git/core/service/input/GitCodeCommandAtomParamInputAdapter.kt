@@ -119,7 +119,7 @@ class GitCodeCommandAtomParamInputAdapter(
             val authInfo = authProvider.getAuthInfo()
             val gitProjectId = GitScmService(
                 scmType = scmType,
-                repositoryUrl = repositoryUrl,
+                repositoryUrl = newRepositoryUrl,
                 authInfo = authInfo
             ).getGitProjectId() ?: ""
             // 保存代码库相关信息

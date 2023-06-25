@@ -180,4 +180,9 @@ abstract class HttpGitAuthHelper(
             configScope = GitConfigScope.GLOBAL
         )
     }
+
+    /**
+     * fork库凭证配置Key
+     */
+    fun forkRepoCredentialHelperKey() = "credential.${settings.sourceRepositoryUrl}.helper"
 }

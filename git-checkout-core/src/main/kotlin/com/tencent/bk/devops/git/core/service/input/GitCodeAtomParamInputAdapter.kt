@@ -55,12 +55,16 @@ import com.tencent.bk.devops.git.core.constant.GitConstants.PIPELINE_MATERIAL_BR
 import com.tencent.bk.devops.git.core.constant.GitConstants.PIPELINE_MATERIAL_URL
 import com.tencent.bk.devops.git.core.enums.PullStrategy
 import com.tencent.bk.devops.git.core.enums.PullType
+import com.tencent.bk.devops.git.core.enums.ScmType
 import com.tencent.bk.devops.git.core.exception.ParamInvalidException
+import com.tencent.bk.devops.git.core.pojo.AuthInfo
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
+import com.tencent.bk.devops.git.core.pojo.api.Repository
 import com.tencent.bk.devops.git.core.pojo.api.RepositoryType
 import com.tencent.bk.devops.git.core.pojo.input.GitCodeAtomParamInput
 import com.tencent.bk.devops.git.core.service.auth.EmptyGitAuthProvider
 import com.tencent.bk.devops.git.core.service.auth.RepositoryGitAuthProvider
+import com.tencent.bk.devops.git.core.service.auth.UserTokenGitAuthProvider
 import com.tencent.bk.devops.git.core.service.helper.IInputAdapter
 import com.tencent.bk.devops.git.core.util.EnvHelper
 import com.tencent.bk.devops.git.core.util.GitUtil
@@ -103,28 +107,7 @@ class GitCodeAtomParamInputAdapter(
                 )
             logger.info("get the repo:$repository")
             // 2. 确定分支和commit
-            var ref: String = when (pullType) {
-                PullType.BRANCH.name ->
-                    branchName
-                PullType.TAG.name -> {
-                    if (tagName.isNullOrBlank()) {
-                        throw ParamInvalidException(
-                            errorMsg = "The pull type is TAG, and the tag name cannot be empty"
-                        )
-                    }
-                    tagName!!
-                }
-                PullType.COMMIT_ID.name -> {
-                    if (commitId.isNullOrBlank()) {
-                        throw ParamInvalidException(
-                            errorMsg = "The pull type is COMMIT, and the commit_id name cannot be empty"
-                        )
-                    }
-                    commitId!!
-                }
-                else ->
-                    throw ParamInvalidException(errorMsg = "The pull method can only be BRANCH/TAG/COMMIT_ID")
-            }
+            var ref: String = getRef()
             EnvHelper.addEnvVariable(GitConstants.BK_CI_GIT_REPO_REF, ref)
 
             // TODO 后续需要删除,配合工蜂域名切换
@@ -140,20 +123,18 @@ class GitCodeAtomParamInputAdapter(
                 hookTargetUrl = hookTargetUrl,
                 compatibleHostList = compatibleHostList
             )
+            // fork库凭证信息
+            var forkRepoAuthInfo: AuthInfo? = null
+            val scmType = RepositoryUtils.getScmType(repository)
             if (preMerge) {
                 ref = hookTargetBranch!!
                 pullType = PullType.BRANCH.name
+                forkRepoAuthInfo = getForkRepoAuthInfo(scmType)
             }
 
             // 4. 得到授权信息,post action阶段不需要查询凭证
-            val authProvider = if (postEntryParam == "True") {
-                EmptyGitAuthProvider()
-            } else {
-                RepositoryGitAuthProvider(
-                    repository = repository,
-                    devopsApi = devopsApi
-                )
-            }
+            val authProvider = getAuthProvider(repository)
+            // 主库凭证信息
             val authInfo = authProvider.getAuthInfo()
             // 保存代码库相关信息
             val gitProjectId = RepositoryUtils.getGitProjectId(repository, authInfo)
@@ -246,7 +227,7 @@ class GitCodeAtomParamInputAdapter(
                 pipelineBuildId = pipelineBuildId,
                 pipelineStartUserName = pipelineStartUserName,
                 postEntryParam = postEntryParam,
-                scmType = RepositoryUtils.getScmType(repository),
+                scmType = scmType,
                 repositoryUrl = repositoryUrl,
                 repositoryPath = if (localPath.isNullOrBlank()) {
                     File(bkWorkspace)
@@ -287,8 +268,72 @@ class GitCodeAtomParamInputAdapter(
                 enablePartialClone = enablePartialClone,
                 cachePath = cachePath,
                 enableGlobalInsteadOf = enableGlobalInsteadOf,
-                useCustomCredential = useCustomCredential
+                useCustomCredential = useCustomCredential,
+                forkRepoAuthInfo = forkRepoAuthInfo
             )
+        }
+    }
+
+    /**
+     * 获取代码库授权提供者
+     */
+
+    private fun getAuthProvider(repository: Repository) = with(input){
+        if (postEntryParam == "True") {
+            EmptyGitAuthProvider()
+        } else {
+            RepositoryGitAuthProvider(
+                repository = repository,
+                devopsApi = devopsApi
+            )
+        }
+    }
+
+    /**
+     * 获取fork仓库授权信息
+     */
+    private fun getForkRepoAuthInfo(scmType: ScmType) = with(input) {
+        if (postEntryParam == "True") {
+            null
+        } else {
+            try {
+                UserTokenGitAuthProvider(
+                    userId = pipelineStartUserName,
+                    devopsApi = devopsApi,
+                    scmType = scmType
+                ).getAuthInfo()
+            } catch (e: Exception) {
+                logger.warn("can't get fork repository auth info,${e.message}")
+                null
+            }
+        }
+    }
+
+    /**
+     * 获取引用，确定分支和commit
+     */
+    private fun getRef() = with(input){
+        when (pullType) {
+            PullType.BRANCH.name ->
+                branchName
+            PullType.TAG.name -> {
+                if (tagName.isNullOrBlank()) {
+                    throw ParamInvalidException(
+                        errorMsg = "The pull type is TAG, and the tag name cannot be empty"
+                    )
+                }
+                tagName!!
+            }
+            PullType.COMMIT_ID.name -> {
+                if (commitId.isNullOrBlank()) {
+                    throw ParamInvalidException(
+                        errorMsg = "The pull type is COMMIT, and the commit_id name cannot be empty"
+                    )
+                }
+                commitId!!
+            }
+            else ->
+                throw ParamInvalidException(errorMsg = "The pull method can only be BRANCH/TAG/COMMIT_ID")
         }
     }
 }

@@ -25,7 +25,6 @@ class TencentBkRepoHelper : IBkRepoHelper {
         val tmpFile = Files.createTempDirectory("_checkout").toFile()
         val cacheLockFile = Paths.get(repositoryPath, ".git", "cache.lock").toFile()
         try {
-            cacheLockFile.createNewFile()
             val repositoryName = GitUtil.getServerInfo(repositoryUrl).repositoryName
             val fileDir = repositoryName.substring(0, repositoryName.lastIndexOf("/"))
             val tarFileName = "$repositoryName.tar.gz"
@@ -39,6 +38,9 @@ class TencentBkRepoHelper : IBkRepoHelper {
                 return false
             }
             // 2. 解压文件
+            // 创建缓存文件,判断拉取制品是否成功,如果不成功需要清空工作空间
+            cacheLockFile.parentFile.mkdirs()
+            cacheLockFile.createNewFile()
             CompressUtil.deCompressTarGzip(sourcePath = result.data!!.first(), targetPath = repositoryPath)
             // 3. 读取.git/packed-files获取pack目录下文件名
             val packedFileNames = mutableListOf<String>()

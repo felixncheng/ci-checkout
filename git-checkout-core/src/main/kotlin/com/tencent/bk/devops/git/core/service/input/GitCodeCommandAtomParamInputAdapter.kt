@@ -210,7 +210,7 @@ class GitCodeCommandAtomParamInputAdapter(
      * 获取代码库授权提供者
      */
 
-    private fun getAuthProvider(newRepositoryUrl: String) = with(input){
+    private fun getAuthProvider(newRepositoryUrl: String) = with(input) {
         // 获取鉴权信息,post action阶段不需要查询凭证
         if (postEntryParam == "True") {
             EmptyGitAuthProvider()

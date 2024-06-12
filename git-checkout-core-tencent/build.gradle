@@ -39,7 +39,7 @@ dependencies {
         exclude group: "org.bouncycastle", module: "bcprov-jdk15to18"
     }
     api("org.apache.commons:commons-compress:1.21")
-    compile "org.bouncycastle:bcprov-jdk15on:1.70"
+    compile "org.bouncycastle:bcprov-jdk15on:1.46"
 }
 
 apply from: "$rootDir/task_deploy_to_maven.gradle"

@@ -44,7 +44,6 @@ class TGitGitProxyHelper : IGitProxyHelper {
         val repositoryUrl = settings.repositoryUrl
 
         val tarFile = Files.createTempFile(".git_", ".tar")
-        logger.info("cache tar file:$tarFile")
         val cacheLockFile = Paths.get(repositoryPath, ".git", "cache.lock").toFile()
         try {
             val serverInfo = GitUtil.getServerInfo(repositoryUrl)
@@ -59,7 +58,9 @@ class TGitGitProxyHelper : IGitProxyHelper {
                 authInfo = settings.authInfo,
                 saveFilePath = tarFile.toString()
             )
+            val startTime = System.currentTimeMillis()
             CompressUtil.deCompressTar(sourcePath = tarFile.toString(), File(repositoryPath, ".git").path)
+            logger.info("compress cache file, time:${System.currentTimeMillis() - startTime}(ms)")
 
             git.remoteAdd(ORIGIN_REMOTE_NAME, repositoryUrl)
             val origin = serverInfo.origin
@@ -82,6 +83,7 @@ class TGitGitProxyHelper : IGitProxyHelper {
         authInfo: AuthInfo,
         saveFilePath: String
     ) {
+        val startTime = System.currentTimeMillis()
         return RetryHelper().execute {
             try {
                 val saveDirFile = File(saveFilePath)
@@ -89,6 +91,7 @@ class TGitGitProxyHelper : IGitProxyHelper {
                     saveDirFile.mkdirs()
                 }
                 val netUrl = URL("$PROXY_URL/$repositoryName/git-upload-pack?service=archive")
+                logger.info("tgit cache url:$netUrl")
                 val conn = netUrl.openConnection() as HttpURLConnection
                 conn.requestMethod = "GET"
                 conn.connectTimeout = 5 * 1000
@@ -103,12 +106,15 @@ class TGitGitProxyHelper : IGitProxyHelper {
                     conn.setRequestProperty("Authorization", "Basic $encodedAuth")
                 }
 
+                var length = 0L
                 // 把文件下载到saveFilePath目录下面
                 conn.inputStream.use { inputStream ->
                     BufferedOutputStream(FileOutputStream(saveFilePath), 8192).use { outputStream ->
-                        IOUtils.copy(inputStream, outputStream, 8192)
+                        length += IOUtils.copy(inputStream, outputStream, 8192)
                     }
                 }
+                val elapse = (System.currentTimeMillis() - startTime)
+                logger.info("fetch cache file,time:$elapse(ms), size:${length/1024}(KB)")
             } catch (ignored: Exception) {
                 logger.warn("Failed to download from tgit cache: ${ignored.message}")
                 throw RetryException(errorMsg = ignored.message ?: "Failed to download from tgit cache")

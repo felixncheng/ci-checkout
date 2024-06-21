@@ -1,7 +1,10 @@
 package com.tencent.bk.devops.git.core.service.helper
 
 import com.tencent.bk.devops.atom.common.ArtifactoryType
+import com.tencent.bk.devops.git.core.enums.FetchStrategy
 import com.tencent.bk.devops.git.core.exception.RetryException
+import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
+import com.tencent.bk.devops.git.core.service.GitCommandManager
 import com.tencent.bk.devops.git.core.util.CompressUtil
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
@@ -11,17 +14,31 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
 
-class TencentBkRepoHelper : IBkRepoHelper {
+class BkRepoGitProxyHelper : IGitProxyHelper {
 
     companion object {
-        private val logger = LoggerFactory.getLogger(TencentBkRepoHelper::class.java)
+        private val logger = LoggerFactory.getLogger(BkRepoGitProxyHelper::class.java)
     }
 
-    override fun downloadCacheRepo(
-        cachePath: String,
-        repositoryPath: String,
-        repositoryUrl: String
+    override fun support(settings: GitSourceSettings): Boolean {
+        return !settings.cachePath.isNullOrBlank()
+    }
+
+    override fun getName(): String {
+        return FetchStrategy.BKREPO_CACHE.name
+    }
+
+    override fun getOrder(): Int {
+        return FetchStrategy.BKREPO_CACHE.ordinal
+    }
+
+    override fun fetch(
+        settings: GitSourceSettings,
+        git: GitCommandManager
     ): Boolean {
+        val cachePath = settings.cachePath
+        val repositoryPath = settings.repositoryPath
+        val repositoryUrl = settings.repositoryUrl
         val tmpFile = Files.createTempDirectory("_checkout").toFile()
         val cacheLockFile = Paths.get(repositoryPath, ".git", "cache.lock").toFile()
         try {

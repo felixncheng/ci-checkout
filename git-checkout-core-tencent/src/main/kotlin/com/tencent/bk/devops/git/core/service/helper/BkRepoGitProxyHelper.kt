@@ -28,6 +28,10 @@ class BkRepoGitProxyHelper : IGitProxyHelper {
         return FetchStrategy.BKREPO_CACHE.name
     }
 
+    override fun getOrder(): Int {
+        return FetchStrategy.BKREPO_CACHE.ordinal
+    }
+
     override fun fetch(
         settings: GitSourceSettings,
         git: GitCommandManager

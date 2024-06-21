@@ -39,6 +39,10 @@ class TGitGitProxyHelper : IGitProxyHelper {
         return FetchStrategy.TGIT_CACHE.name
     }
 
+    override fun getOrder(): Int {
+        return FetchStrategy.TGIT_CACHE.ordinal
+    }
+
     override fun fetch(settings: GitSourceSettings, git: GitCommandManager): Boolean {
         val repositoryPath = settings.repositoryPath
         val repositoryUrl = settings.repositoryUrl

@@ -24,7 +24,7 @@ import kotlin.io.path.deleteIfExists
 class TGitGitProxyHelper : IGitProxyHelper {
 
     companion object {
-        private const val PROXY_URL = "http://21.6.72.185:8443"
+        private const val PROXY_URL = "http://edge.git.woa.com:8443"
         private val logger = LoggerFactory.getLogger(TGitGitProxyHelper::class.java)
     }
 

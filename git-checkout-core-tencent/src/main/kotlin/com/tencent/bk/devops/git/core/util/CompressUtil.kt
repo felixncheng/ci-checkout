@@ -48,6 +48,35 @@ object CompressUtil {
         }
     }
 
+    fun deCompressTar(sourcePath: String, targetPath: String) {
+        val source = Paths.get(sourcePath)
+        val target = Paths.get(targetPath)
+
+        if (Files.notExists(source)) {
+            throw CompressException(errorMsg = "the compressed file does not exist")
+        }
+        Files.newInputStream(source).use { sourceInputStream ->
+            BufferedInputStream(sourceInputStream).use { bi ->
+                TarArchiveInputStream(bi).use { ti ->
+                    var entry: ArchiveEntry?
+                    while ((ti.nextEntry.also { entry = it }) != null) {
+                        val newPath = zipSlipProtect(entry!!, target)
+                        if (entry!!.isDirectory) {
+                            Files.createDirectories(newPath)
+                        } else {
+                            val parent = newPath.parent
+                            if (parent != null && Files.notExists(parent)) {
+                                Files.createDirectories(parent)
+                            }
+                            Files.copy(ti, newPath, StandardCopyOption.REPLACE_EXISTING)
+                        }
+                    }
+
+                }
+            }
+        }
+    }
+
     /**
      * 判断文件是否破坏
      */

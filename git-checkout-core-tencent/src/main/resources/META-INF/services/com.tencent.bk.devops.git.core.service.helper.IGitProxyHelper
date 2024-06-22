@@ -1,1 +1,2 @@
+com.tencent.bk.devops.git.core.service.helper.TGitGitProxyHelper
 com.tencent.bk.devops.git.core.service.helper.BkRepoGitProxyHelper

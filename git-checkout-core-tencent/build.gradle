@@ -34,11 +34,11 @@ dependencies {
         exclude group: "com.tencent.devops.ci-plugins", module: "java-plugin-sdk"
         exclude group: "org.bouncycastle", module: "bcprov-jdk15on"
     }
-    implementation("com.tencent.bk.devops.atom:java-atom-sdk:1.1.53") {
+    api("com.tencent.bk.devops.atom:java-atom-sdk:1.1.53") {
         exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib-jdk8"
         exclude group: "org.bouncycastle", module: "bcprov-jdk15to18"
     }
-    implementation "org.bouncycastle:bcprov-jdk15on:1.46"
+    api "org.bouncycastle:bcprov-jdk15on:1.46"
 }
 
 apply from: "$rootDir/task_deploy_to_maven.gradle"

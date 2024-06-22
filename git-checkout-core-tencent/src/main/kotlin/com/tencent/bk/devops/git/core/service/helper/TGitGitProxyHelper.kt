@@ -68,6 +68,8 @@ class TGitGitProxyHelper : IGitProxyHelper {
 
             git.remoteAdd(ORIGIN_REMOTE_NAME, repositoryUrl)
             val origin = serverInfo.origin
+            // fetch需要使用git protocol v2协议
+            git.config("protocol.version", "2")
             git.config("http.$origin.proxy", PROXY_URL)
             git.config("http.$origin.sslverify", "false")
             return true

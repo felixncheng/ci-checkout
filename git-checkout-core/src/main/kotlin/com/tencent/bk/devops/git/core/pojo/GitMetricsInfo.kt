@@ -25,8 +25,8 @@ data class GitMetricsInfo(
     val errorCode: Int? = null,
     val errorMessage: String? = null,
     val status: String? = null,
-    val bkRepoDownloadCostTime: Long,
-    val bkRepoDownloadResult: String,
+    val cacheDownloadCostTime: Long,
+    val cacheDownloadResult: String,
     val errorInfo: String,
     val transferRate: Double,
     val totalSize: Double,
@@ -37,5 +37,7 @@ data class GitMetricsInfo(
     val channel: String,
     val invalidRef: Int = 0,
     // woa是否有代理,0-没有代理,1-有代理
-    val woaProxy: Int = 0
+    val woaProxy: Int = 0,
+    val vmExistRepo: String,
+    val devcloudDataCached: String
 )

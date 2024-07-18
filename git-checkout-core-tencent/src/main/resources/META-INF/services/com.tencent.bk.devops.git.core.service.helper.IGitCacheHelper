@@ -1,0 +1,2 @@
+com.tencent.bk.devops.git.core.service.helper.TGitCacheHelper
+com.tencent.bk.devops.git.core.service.helper.BkRepoGitCacheHelper

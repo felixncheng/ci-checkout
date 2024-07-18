@@ -1,11 +1,13 @@
 package com.tencent.bk.devops.git.core.service.helper
 
 import com.tencent.bk.devops.atom.common.ArtifactoryType
+import com.tencent.bk.devops.git.core.constant.ContextConstants
 import com.tencent.bk.devops.git.core.enums.FetchStrategy
 import com.tencent.bk.devops.git.core.exception.RetryException
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
 import com.tencent.bk.devops.git.core.service.GitCommandManager
 import com.tencent.bk.devops.git.core.util.CompressUtil
+import com.tencent.bk.devops.git.core.util.EnvHelper
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.plugin.api.impl.ArtifactoryApi
 import com.tencent.bk.devops.plugin.pojo.Result
@@ -14,10 +16,10 @@ import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
 
-class BkRepoGitProxyHelper : IGitProxyHelper {
+class BkRepoGitCacheHelper : IGitCacheHelper {
 
     companion object {
-        private val logger = LoggerFactory.getLogger(BkRepoGitProxyHelper::class.java)
+        private val logger = LoggerFactory.getLogger(BkRepoGitCacheHelper::class.java)
     }
 
     override fun support(settings: GitSourceSettings): Boolean {
@@ -32,7 +34,7 @@ class BkRepoGitProxyHelper : IGitProxyHelper {
         return FetchStrategy.BKREPO_CACHE.ordinal
     }
 
-    override fun fetch(
+    override fun download(
         settings: GitSourceSettings,
         git: GitCommandManager
     ): Boolean {
@@ -79,6 +81,7 @@ class BkRepoGitProxyHelper : IGitProxyHelper {
                     return false
                 }
             }
+            EnvHelper.putContext(ContextConstants.CONTEXT_FETCH_STRATEGY, FetchStrategy.BKREPO_CACHE.name)
             return true
         } catch (ignore: Throwable) {
             logger.error("download from cache repo failed:${ignore.message}")
@@ -90,6 +93,8 @@ class BkRepoGitProxyHelper : IGitProxyHelper {
             tmpFile.deleteRecursively()
         }
     }
+
+    override fun config(settings: GitSourceSettings, git: GitCommandManager) = Unit
 
     private fun downloadFileRetry(
         artifactoryType: String,

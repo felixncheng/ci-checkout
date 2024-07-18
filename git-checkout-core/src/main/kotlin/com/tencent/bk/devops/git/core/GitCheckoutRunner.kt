@@ -178,7 +178,7 @@ class GitCheckoutRunner {
                     channel = System.getenv("BK_CI_START_CHANNEL") ?: "",
                     invalidRef = EnvHelper.getContext(CONTEXT_INVALID_REF)?.toInt() ?: 0,
                     woaProxy = EnvHelper.getContext(CONTEXT_WOA_PROXY)?.toInt() ?: 0,
-                    vmExistRepo = EnvHelper.getContext(CONTEXT_VM_EXIST_REPO) ?: "",
+                    vmExistRepo = EnvHelper.getContext(CONTEXT_VM_EXIST_REPO)?.toInt() ?: 0,
                     devcloudDataCached = System.getenv("DEVCLOUD_DATA_CACHED") ?: ""
                 )
             }

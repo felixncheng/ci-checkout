@@ -22,7 +22,10 @@ class BkRepoGitCacheHelper : IGitCacheHelper {
         private val logger = LoggerFactory.getLogger(BkRepoGitCacheHelper::class.java)
     }
 
-    override fun support(settings: GitSourceSettings): Boolean {
+    override fun support(
+        settings: GitSourceSettings,
+        git: GitCommandManager
+    ): Boolean {
         return !settings.cachePath.isNullOrBlank()
     }
 

@@ -196,7 +196,8 @@ class GitCodeCommandAtomParamInputAdapter(
                 enableTGitCache = enableTGitCache,
                 tGitCacheUrl = tGitCacheUrl,
                 tGitCacheProxyUrl = tGitCacheProxyUrl,
-                setSafeDirectory = setSafeDirectory
+                setSafeDirectory = setSafeDirectory,
+                mainRepo = mainRepo
             )
         }
     }

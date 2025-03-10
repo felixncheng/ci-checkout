@@ -103,7 +103,8 @@ class GitCodeCommandAtomParamInputAdapter(
                 repositoryUrl = newRepositoryUrl,
                 hookEventType = hookEventType,
                 hookTargetUrl = hookTargetUrl,
-                compatibleHostList = hostNameList
+                compatibleHostList = hostNameList,
+                scmType = scmType
             )
             if (preMerge) {
                 ref = hookTargetBranch!!

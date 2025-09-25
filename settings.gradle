@@ -28,5 +28,5 @@
 rootProject.name = 'git-checkout'
 include ":git-checkout-core"
 include ":git-checkout-credential"
-
+include ":git-checkout-plugin"
 include ":git-checkout-core-tencent"

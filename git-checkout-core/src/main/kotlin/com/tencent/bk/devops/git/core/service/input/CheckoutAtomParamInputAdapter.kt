@@ -132,7 +132,8 @@ class CheckoutAtomParamInputAdapter(
             tGitCacheGrayProject = tGitCacheGrayProject,
             tGitCacheGrayWhiteProject = tGitCacheGrayWhiteProject,
             enableServerPreMerge = enableServerPreMerge,
-            enableSparseCone = enableSparseCone
+            enableSparseCone = enableSparseCone,
+            mirrorUrl = mirrorUrl
         )
     ).getInputs()
 
@@ -203,7 +204,8 @@ class CheckoutAtomParamInputAdapter(
             tGitCacheGrayProject = tGitCacheGrayProject,
             tGitCacheGrayWhiteProject = tGitCacheGrayWhiteProject,
             enableServerPreMerge = enableServerPreMerge,
-            enableSparseCone = enableSparseCone
+            enableSparseCone = enableSparseCone,
+            mirrorUrl = mirrorUrl
         )
     ).getInputs()
 

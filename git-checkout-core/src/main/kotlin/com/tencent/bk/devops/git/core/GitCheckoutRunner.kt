@@ -49,6 +49,7 @@ import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_INIT_COS
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_INVALID_REF
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_LFS_COST_TIME
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_LOG_COST_TIME
+import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_MIRROR_RESULT
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_PREPARE_COST_TIME
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_SUBMODULE_COST_TIME
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_TOTAL_SIZE
@@ -64,6 +65,7 @@ import com.tencent.bk.devops.git.core.pojo.GitMetricsInfo
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
 import com.tencent.bk.devops.git.core.service.GitSourceProvider
 import com.tencent.bk.devops.git.core.service.helper.IGitMetricsHelper
+import com.tencent.bk.devops.git.core.service.helper.IGitMirrorHelper
 import com.tencent.bk.devops.git.core.service.helper.IInputAdapter
 import com.tencent.bk.devops.git.core.service.helper.VersionHelper
 import com.tencent.bk.devops.git.core.util.AgentEnv
@@ -89,6 +91,7 @@ class GitCheckoutRunner {
         var settings: GitSourceSettings? = null
         try {
             settings = inputAdapter.getInputs()
+            determineMirror(settings)
             val sourceProvider = GitSourceProvider(settings = settings, devopsApi = DevopsApi())
             if (settings.postEntryParam == "True") {
                 sourceProvider.cleanUp()
@@ -180,7 +183,8 @@ class GitCheckoutRunner {
                     invalidRef = EnvHelper.getContext(CONTEXT_INVALID_REF)?.toInt() ?: 0,
                     woaProxy = EnvHelper.getContext(CONTEXT_WOA_PROXY)?.toInt() ?: 0,
                     vmExistRepo = EnvHelper.getContext(CONTEXT_VM_EXIST_REPO)?.toInt() ?: 0,
-                    devcloudDataCached = System.getenv("DEVCLOUD_DATA_CACHED") ?: ""
+                    devcloudDataCached = System.getenv("DEVCLOUD_DATA_CACHED") ?: "",
+                    mirrorResult = EnvHelper.getContext(CONTEXT_MIRROR_RESULT) ?: "",
                 )
             }
             ServiceLoader.load(IGitMetricsHelper::class.java).firstOrNull()
@@ -198,5 +202,15 @@ class GitCheckoutRunner {
             summary.append("use 【${EnvHelper.getContext(CONTEXT_USER_ID)}】 permission")
         }
         logger.warn(summary.toString())
+    }
+
+    /**
+     * 决定镜像地址
+     * */
+    private fun determineMirror(settings: GitSourceSettings) {
+        val mirrorUrl = ServiceLoader.load(IGitMirrorHelper::class.java).firstOrNull()?.getMirrorUrl(settings)
+        mirrorUrl?.let {
+            settings.mirrorUrl = mirrorUrl
+        }
     }
 }

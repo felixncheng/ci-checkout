@@ -253,7 +253,11 @@ data class GitSourceSettings(
     /**
      * 启用sparse cone模式
      */
-    val enableSparseCone: Boolean? = null
+    val enableSparseCone: Boolean? = null,
+    /**
+     * 代码库镜像源拉取地址
+     */
+    var mirrorUrl: String? = null
 ) {
     val sourceRepoUrlEqualsRepoUrl: Boolean
         get() = GitUtil.isSameRepository(

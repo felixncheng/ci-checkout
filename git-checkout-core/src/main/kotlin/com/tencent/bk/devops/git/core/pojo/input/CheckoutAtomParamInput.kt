@@ -168,5 +168,9 @@ data class CheckoutAtomParamInput(
     /**
      * 启用sparse cone模式
      */
-    val enableSparseCone: Boolean? = null
+    val enableSparseCone: Boolean? = null,
+    /**
+     * 代码库镜像地址
+     */
+    val mirrorUrl: String? = null,
 )

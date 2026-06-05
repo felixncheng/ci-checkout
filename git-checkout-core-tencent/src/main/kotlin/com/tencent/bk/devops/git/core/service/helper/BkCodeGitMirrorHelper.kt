@@ -56,10 +56,15 @@ class BkCodeGitMirrorHelper : IGitMirrorHelper {
             "X-BKCODE-PRIVATE-TOKEN" to bkcToken,
         )
         val request = HttpUtil.buildGet("$BKC_MIRROR_URL$repoPath", headers)
-        val responseBody = HttpUtil.retryRequest(request, "get mirror sync failed")
-        logger.debug("get mirror sync: $responseBody")
-        val result = JsonUtil.to(responseBody, object : TypeReference<Result>() {})
-        return result.data?.inSync == true
+        try {
+            val responseBody = HttpUtil.retryRequest(request, "get mirror sync failed")
+            logger.debug("get mirror sync: $responseBody")
+            val result = JsonUtil.to(responseBody, object : TypeReference<Result>() {})
+            return result.data?.inSync == true
+        } catch (e: Exception) {
+            logger.error("get mirror sync failed: $e")
+            return false
+        }
     }
 
     data class Result(

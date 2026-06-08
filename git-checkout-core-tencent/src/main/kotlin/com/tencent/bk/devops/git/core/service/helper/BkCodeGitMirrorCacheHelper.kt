@@ -22,7 +22,7 @@ class BkCodeGitMirrorCacheHelper : IGitCacheHelper {
         git: GitCommandManager
     ): Boolean {
         val enableGithubAcc = System.getenv(BKC_GITHUB_ACC_ENV)
-        val bkcGithubGrayWhiteProject = settings.bkcGithubGrayWhiteProject
+        val bkcGithubGrayWhiteProject = settings.mirrorGrayWhiteProject
         val repositoryUrl = settings.repositoryUrl
         logger.debug("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , $enableGithubAcc")
         // 未开启镜像
@@ -43,7 +43,7 @@ class BkCodeGitMirrorCacheHelper : IGitCacheHelper {
             }
         }
         // 未同步
-        return isSync(repositoryName, settings.bkcToken.orEmpty())
+        return isSync(repositoryName, settings.mirrorToken.orEmpty())
     }
 
     override fun getOrder(): Int {

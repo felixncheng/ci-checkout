@@ -303,8 +303,8 @@ class GitCodeAtomParamInputAdapter(
                 serverPreMergeCommit = serverPreMergeCommit,
                 enableSparseCone = enableSparseCone,
                 mirrorUrl = mirrorUrl,
-                bkcGithubGrayWhiteProject = bkcGithubGrayWhiteProject,
-                bkcToken = bkcToken
+                mirrorGrayWhiteProject = mirrorGrayWhiteProject,
+                mirrorToken = mirrorToken
             )
         }
     }

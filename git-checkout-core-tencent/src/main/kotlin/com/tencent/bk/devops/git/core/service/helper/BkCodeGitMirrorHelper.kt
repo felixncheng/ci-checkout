@@ -13,9 +13,7 @@ import org.slf4j.LoggerFactory
 class BkCodeGitMirrorHelper : IGitMirrorHelper {
     override fun getMirrorUrl(settings: GitSourceSettings): String? {
         with(settings) {
-            val bkcToken = mirrorUrl.orEmpty() // 避免token参数外传，所以这里用url传递token
-            settings.mirrorUrl = null
-            logger.info("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , ${System.getenv(BKC_GITHUB_ACC_ENV)}")
+            logger.debug("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , ${System.getenv(BKC_GITHUB_ACC_ENV)}")
             // 未开启镜像
             if (System.getenv(BKC_GITHUB_ACC_ENV) != "true") {
                 return null
@@ -34,7 +32,7 @@ class BkCodeGitMirrorHelper : IGitMirrorHelper {
                 }
             }
             // 未同步
-            if (!isSync(repositoryName, bkcToken)) {
+            if (!isSync(repositoryName, bkcToken.orEmpty())) {
                 return null
             }
             return getMirrorUrl(repositoryUrl)
@@ -48,7 +46,7 @@ class BkCodeGitMirrorHelper : IGitMirrorHelper {
         val serverInfo = GitUtil.getServerInfo(repositoryUrl)
         val repositoryName = serverInfo.repositoryName
         val mirrorUrl = "$BKC_MIRROR_URL/$repositoryName.git"
-        logger.info("use mirror url: $mirrorUrl")
+        logger.debug("use mirror url: $mirrorUrl")
         return mirrorUrl
     }
 

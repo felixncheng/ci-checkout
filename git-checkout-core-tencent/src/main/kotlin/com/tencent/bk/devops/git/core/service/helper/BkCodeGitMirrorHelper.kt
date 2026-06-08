@@ -1,11 +1,13 @@
 package com.tencent.bk.devops.git.core.service.helper
 
 import com.fasterxml.jackson.core.type.TypeReference
+import com.tencent.bk.devops.atom.exception.RemoteServiceException
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
 import com.tencent.bk.devops.git.core.util.GitUtil
 import com.tencent.bk.devops.git.core.util.HttpUtil
 import com.tencent.bk.devops.plugin.utils.JsonUtil
 import org.slf4j.LoggerFactory
+import sun.security.krb5.KrbException.errorMessage
 
 /**
  * 蓝盾代码库镜像
@@ -13,9 +15,10 @@ import org.slf4j.LoggerFactory
 class BkCodeGitMirrorHelper : IGitMirrorHelper {
     override fun getMirrorUrl(settings: GitSourceSettings): String? {
         with(settings) {
-            logger.debug("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , ${System.getenv(BKC_GITHUB_ACC_ENV)}")
+            val enableGithubAcc = System.getenv(BKC_GITHUB_ACC_ENV)
+            logger.debug("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , $enableGithubAcc")
             // 未开启镜像
-            if (System.getenv(BKC_GITHUB_ACC_ENV) != "true") {
+            if (enableGithubAcc != "true") {
                 return null
             }
             val serverInfo = GitUtil.getServerInfo(repositoryUrl)
@@ -57,10 +60,21 @@ class BkCodeGitMirrorHelper : IGitMirrorHelper {
         )
         val request = HttpUtil.buildGet("$BKC_MIRROR_URL$repoPath", headers)
         try {
-            val responseBody = HttpUtil.retryRequest(request, "get mirror sync failed")
-            logger.debug("get mirror sync: $responseBody")
-            val result = JsonUtil.to(responseBody, object : TypeReference<Result>() {})
-            return result.data?.inSync == true
+            return HttpUtil.retryRequest(request) { response ->
+                if (response.code == 404) {
+                    return@retryRequest false
+                }
+                val responseContent = response.body?.string() ?: ""
+                if (!response.isSuccessful) {
+                    logger.error(
+                        "Fail to request with code ${response.code} " +
+                                "message ${response.message} and response $responseContent"
+                    )
+                    throw RemoteServiceException("get sync detail fail", response.code, responseContent)
+                }
+                val result = JsonUtil.to(responseContent, object : TypeReference<Result>() {})
+                result.data?.inSync == true
+            }
         } catch (e: Exception) {
             logger.error("get mirror sync failed: $e")
             return false

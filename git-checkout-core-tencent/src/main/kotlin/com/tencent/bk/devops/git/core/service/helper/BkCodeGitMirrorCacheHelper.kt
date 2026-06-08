@@ -42,7 +42,7 @@ class BkCodeGitMirrorCacheHelper : IGitCacheHelper {
                 return false
             }
         }
-        // 未同步
+        // 判断源是否同步
         return isSync(repositoryName, settings.mirrorToken.orEmpty())
     }
 

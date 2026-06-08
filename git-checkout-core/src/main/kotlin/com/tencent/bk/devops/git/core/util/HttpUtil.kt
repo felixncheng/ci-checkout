@@ -1,5 +1,6 @@
 package com.tencent.bk.devops.git.core.util
 
+import com.sun.corba.se.spi.presentation.rmi.StubAdapter.request
 import com.tencent.bk.devops.atom.exception.RemoteServiceException
 import com.tencent.bk.devops.git.core.exception.ExceptionTranslator
 import com.tencent.bk.devops.git.core.exception.ParamInvalidException
@@ -20,6 +21,8 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
+import okhttp3.Response
+import sun.security.krb5.KrbException.errorMessage
 
 object HttpUtil {
     private const val CONNECT_TIMEOUT = 5L
@@ -126,6 +129,18 @@ object HttpUtil {
                         throw RemoteServiceException(errorMessage, response.code, responseContent)
                     }
                     responseContent
+                }
+            } catch (ignore: Exception) {
+                throw ExceptionTranslator.apiExceptionTranslator(ignore)
+            }
+        }
+    }
+
+    fun <T> retryRequest(request: Request, maxAttempts: Int = 3, responseHandler: (Response) -> T): T {
+        return RetryHelper(maxAttempts = maxAttempts).execute {
+            try {
+                okHttpClient.newCall(request).execute().use { response ->
+                    responseHandler(response)
                 }
             } catch (ignore: Exception) {
                 throw ExceptionTranslator.apiExceptionTranslator(ignore)

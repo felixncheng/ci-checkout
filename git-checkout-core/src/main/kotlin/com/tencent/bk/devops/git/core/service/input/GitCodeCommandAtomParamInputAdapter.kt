@@ -223,7 +223,9 @@ class GitCodeCommandAtomParamInputAdapter(
                 tGitCacheGrayWhiteProject = tGitCacheGrayWhiteProject,
                 serverPreMerge = serverPreMerge,
                 serverPreMergeCommit = serverPreMergeCommit,
-                enableSparseCone = enableSparseCone
+                enableSparseCone = enableSparseCone,
+                mirrorGrayWhiteProject = mirrorGrayWhiteProject,
+                mirrorToken = mirrorToken
             )
         }
     }

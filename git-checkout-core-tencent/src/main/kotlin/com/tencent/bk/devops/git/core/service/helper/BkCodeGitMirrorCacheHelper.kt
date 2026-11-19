@@ -3,6 +3,8 @@ package com.tencent.bk.devops.git.core.service.helper
 import com.fasterxml.jackson.core.type.TypeReference
 import com.tencent.bk.devops.atom.exception.RemoteServiceException
 import com.tencent.bk.devops.git.core.constant.ContextConstants.CONTEXT_FETCH_STRATEGY
+import com.tencent.bk.devops.git.core.constant.GitConstants.BKC_MIRROR_GRAY_WHITE_PROJECT
+import com.tencent.bk.devops.git.core.constant.GitConstants.BKC_MIRROR_TOKEN
 import com.tencent.bk.devops.git.core.constant.GitConstants.ORIGIN_REMOTE_NAME
 import com.tencent.bk.devops.git.core.enums.FetchStrategy
 import com.tencent.bk.devops.git.core.pojo.GitSourceSettings
@@ -22,7 +24,7 @@ class BkCodeGitMirrorCacheHelper : IGitCacheHelper {
         git: GitCommandManager
     ): Boolean {
         val enableGithubAcc = System.getenv(BKC_GITHUB_ACC_ENV)
-        val bkcGithubGrayWhiteProject = settings.mirrorGrayWhiteProject
+        val bkcGithubGrayWhiteProject = settings.sensitiveConfInfo[BKC_MIRROR_GRAY_WHITE_PROJECT]
         val repositoryUrl = settings.repositoryUrl
         logger.debug("get mirror url: $repositoryUrl , whiteProject: $bkcGithubGrayWhiteProject , $enableGithubAcc")
         // 未开启镜像
@@ -43,7 +45,7 @@ class BkCodeGitMirrorCacheHelper : IGitCacheHelper {
             }
         }
         // 判断源是否同步
-        return isSync(repositoryName, settings.mirrorToken.orEmpty())
+        return isSync(repositoryName, settings.sensitiveConfInfo[BKC_MIRROR_TOKEN].orEmpty())
     }
 
     override fun getOrder(): Int {
